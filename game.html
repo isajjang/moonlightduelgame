@@ -3796,6 +3796,8 @@ function hasChaosMechanic() {
 }
 
 let moonPlayingCardId = null;
+let mdCardUpgradeCast = null;
+function mdCardUpgradeLevel(id){return Math.min(2,Math.max(0,Math.floor(Number(state?.mdCardUpgradeLevels?.[id])||0)));}
 function resolveCardCast(id) {
   const card = CARDS[id];
   if (!card || !state) return;
@@ -3803,9 +3805,15 @@ function resolveCardCast(id) {
     state.instability = Math.min(5, (state.instability || 0) + 1);
   }
   const previousCardId = moonPlayingCardId;
+  const previousUpgradeCast = mdCardUpgradeCast;
+  mdCardUpgradeCast={level:mdCardUpgradeLevel(id),type:card.type,used:false};
   moonPlayingCardId = id;
-  try { if(hero==='isa' && (card.type==='Attack' || /^(?:Deal |Fire |Strike |Trigger Poison damage|Consume .*Poison|Athena immediately attacks|Deal damage)/i.test(card.desc||'')))window.MoonlightCombatAudio?.isaCast();state.expLastAttackBase=0;card.play();mdExpPostCast(id);if(state.ward && /\bward\b/i.test(card.desc||'')) mdShowPlayerWard(); }
-  finally { moonPlayingCardId = previousCardId; }
+  try { if(hero==='isa' && (card.type==='Attack' || /^(?:Deal |Fire |Strike |Trigger Poison damage|Consume .*Poison|Athena immediately attacks|Deal damage)/i.test(card.desc||'')))window.MoonlightCombatAudio?.isaCast();state.expLastAttackBase=0;card.play();
+    if(mdCardUpgradeCast?.level && !mdCardUpgradeCast.used && card.type!=='Attack'){
+      mdCardUpgradeCast.used=true;block(2*mdCardUpgradeCast.level);
+    }
+    mdExpPostCast(id);if(state.ward && /\bward\b/i.test(card.desc||'')) mdShowPlayerWard(); }
+  finally { moonPlayingCardId = previousCardId; mdCardUpgradeCast=previousUpgradeCast; }
 }
 
 function consumeRangerFocusBonus() {
@@ -3827,8 +3835,9 @@ function mdNecroThralls(){return Array.isArray(state?.mdNecroThralls)?state.mdNe
 function mdNecroSummon(n=1){if(!state)return 0;state.mdNecroThralls=mdNecroThralls();let added=0;while(added<n&&state.mdNecroThralls.length<3){state.mdNecroThralls.push(2);added++;}return added;}
 function mdNecroSacrifice(){if(!state||!mdNecroThralls().length)return false;state.mdNecroThralls.shift();mdNecroLostThrall();return true;}
 function mdNecroLostThrall(){if(state?.mdNecroCovenant){mdNecroSouls(1);block(3);} }
+function mdNecroThrallAttack(){return 3+Math.min(4,Math.max(0,Number(state?.mdNecroThrallBonus)||0));}
 function mdNecroEndTurn(){if(!state||!mdNecroThralls().length||state.encounterClosed)return false;
- const left=[];for(const lifespan of mdNecroThralls()){if(state.enemyHP>0)attack(3);if(lifespan>1)left.push(lifespan-1);else mdNecroLostThrall();}
+ const left=[];for(const lifespan of mdNecroThralls()){if(state.enemyHP>0)attack(mdNecroThrallAttack());if(lifespan>1)left.push(lifespan-1);else mdNecroLostThrall();}
  state.mdNecroThralls=left;
  return state.enemyHP<=0&&resolveEnemyDefeat('Thralls');}
 
@@ -4157,7 +4166,10 @@ function mdShowHealBubbles(target='player') {
 }
 
 function attack(n,pierce=false){
- const snap={hp:state.enemyHP,block:state.enemyBlock,weak:state.enemyWeak,strength:state.strength,surge:state.surgeBonus||0,target:state.wolfTarget};
+  if(mdCardUpgradeCast?.level && !mdCardUpgradeCast.used && mdCardUpgradeCast.type==='Attack'){
+    n+=3*mdCardUpgradeCast.level;mdCardUpgradeCast.used=true;
+  }
+  const snap={hp:state.enemyHP,block:state.enemyBlock,weak:state.enemyWeak,strength:state.strength,surge:state.surgeBonus||0,target:state.wolfTarget};
  const result=mdDmgAttackActual(n,pierce);
  const absorbed=Math.max(0,snap.block-state.enemyBlock),hpLost=Math.max(0,snap.hp-state.enemyHP);
  mdDmgLog('PLAYER HIT',{text:'Target damage '+hpLost+' HP · '+absorbed+' Block absorbed',formula:'Base '+n+' + Strength '+snap.strength+' + bonuses '+snap.surge+' · Enemy Weak ×'+(1+.4*(snap.weak||0)).toFixed(1)+' · actual HP '+hpLost+(pierce?' · Pierce':'')});
@@ -4171,8 +4183,12 @@ function mdDmgAttackActual(n,pierce=false){if(mdSuuAttackLocked()){log('💗 IT�
 }
 let absorbed=(pierce||!!state.expPerfectPierce)?0:Math.min(state.enemyBlock,dmg);state.expPerfectPierce=false;state.enemyBlock-=absorbed;dmg-=absorbed;
  if(isWolfPack())dmg=wolfHit(dmg);else state.enemyHP=Math.max(state.enemyType==='mirielle'&&!state.mdMirrorSummoned?1:0,state.enemyHP-dmg);if(dmg>0)window.MoonlightCombatAudio?.hit();if(state.expPerfectWeakAfter){state.expPerfectWeakAfter=false;weakEnemy(1)}if(isWeepingPetal()&&state.enemyHP<=0)petalLament();bossPhaseUpdate();if(dmg>0)impact('enemy');mdTyRegisterDamage(dmg);floatDamage(dmg,'enemy',false,true);log('Hit for '+dmg+' damage'+(state.enemyWeak?' (Weak ×'+(1+.4*state.enemyWeak).toFixed(1)+')':'')+'!')}
-function block(n){if(state.expTidalResonance&&!state.expTidalBlockUsed){n+=5;state.expTidalBlockUsed=true;}state.block+=n;if(n>0)mdShowPlayerBlock();log('A shimmering shield absorbs '+n+' damage.')}
-function heal(n){if(state.hp>=state.maxHP)window.MoonlightCombatAudio?.heal();let amt=Math.min(n,state.maxHP-state.hp);state.hp+=amt;if(amt)floatDamage(amt,'player',true);if(state.expOceanHeart&&amt>0)attack(Math.min(12,amt));if(state.expTidalResonance&&amt>0&&!state.expTidalHealUsed){state.expTidalHealUsed=true;draw(1)}}
+function block(n){if(mdCardUpgradeCast?.level && !mdCardUpgradeCast.used && mdCardUpgradeCast.type!=='Attack'){
+  n+=2*mdCardUpgradeCast.level;mdCardUpgradeCast.used=true;
+ }if(state.expTidalResonance&&!state.expTidalBlockUsed){n+=5;state.expTidalBlockUsed=true;}state.block+=n;if(n>0)mdShowPlayerBlock();log('A shimmering shield absorbs '+n+' damage.')}
+function heal(n){if(mdCardUpgradeCast?.level && !mdCardUpgradeCast.used && mdCardUpgradeCast.type!=='Attack'){
+  n+=2*mdCardUpgradeCast.level;mdCardUpgradeCast.used=true;
+ }if(state.hp>=state.maxHP)window.MoonlightCombatAudio?.heal();let amt=Math.min(n,state.maxHP-state.hp);state.hp+=amt;if(amt)floatDamage(amt,'player',true);if(state.expOceanHeart&&amt>0)attack(Math.min(12,amt));if(state.expTidalResonance&&amt>0&&!state.expTidalHealUsed){state.expTidalHealUsed=true;draw(1)}}
 function draw(n){for(let i=0;i<n;i++){if(!state.deck.length){if(!state.discard.length)break;state.deck=rand(state.discard.splice(0));}state.hand.push(state.deck.pop())}}
 function start(h){hero=h;state={hp:45,maxHP:45,enemyHP:250,enemyMax:250,block:0,enemyBlock:0,energy:3,strength:0,ward:false,summon:0,turn:1,deck:rand([...DECKS[chosenDeck].cards]),discard:[],hand:[],intentIndex:0,enemyPoison:0,enemyWeak:0,playerWeak:0,packPower:0,combo:0,bossPhase:1,bossPower:0,bossCharge:0,bossAction:0,lunarPhase:0,lunarProgress:0,lunarLast:"",lunarMana:0,lunarPlayerStrength:0,lunarBossStrength:0,lunarStrengthTurns:0};$('heroSprite').src=ART[h];$('heroName').textContent=h==='isa'?'Isa':'Rei';$('heroTitle').textContent=h==='isa'?'The Mooncaller':'The Eternal Archmage';$('hudPortrait').src=h==='isa'?HUD_ISA_PORTRAIT:HUD_REI_PORTRAIT;$('hudPortrait').alt=h==='isa'?'Isa portrait':'Rei portrait';$('playerLabel').textContent=(h==='isa'?'ISA':'REI')+' · '+DECKS[chosenDeck].title.toUpperCase();$('startOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');busy=false;draw(6);render();log('The '+DECKS[chosenDeck].title+' awakens!')}
 const MECHANIC_RULES={
@@ -4194,7 +4210,11 @@ const MECHANIC_RULES={
  SelfDamage:'Self-damage: reduces your own HP and does not consume Block.',
 };
 function cardRules(id,c){const keys=['Energy',c.type];const desc=c.desc.toLowerCase();if(desc.includes('block'))keys.push('Block');if(desc.includes('heal'))keys.push('Heal');if(desc.includes('weak'))keys.push('Weak');if(desc.includes('poison'))keys.push('Poison');if(desc.includes('ward'))keys.push('Ward');if(desc.includes('strength'))keys.push('Strength');if(desc.includes('draw'))keys.push('Draw');if(desc.includes('energy'))keys.push('Energy');if(desc.includes('ignore block'))keys.push('Pierce');if(desc.includes('take 2 damage')||desc.includes('take 4 damage'))keys.push('SelfDamage');if(id==='quickcut'||id==='heavyblade')keys.push('Combo');if(['summonwolf','alpha','howl','wolf'].includes(id))keys.push('Companion');return [...new Set(keys)].map(k=>MECHANIC_RULES[k]).filter(Boolean).join('\n\n')}
-function cardText(id,c){return c.desc;}
+function cardText(id,c){
+ const level=(typeof state!=='undefined'&&state)?Math.min(2,Math.max(0,Number(state.mdCardUpgradeLevels?.[id])||0)):0;
+ if(!level)return c.desc;
+ return c.desc+' · ✦ Lv.'+level+' '+(c.type==='Attack'?('First hit +'+(3*level)+' damage.'):('First Block/Heal +'+(2*level)+'. Otherwise gain '+(2*level)+' Block.'));
+}
 /* Canonical card information and confirmed, per-copy Spell Evolution.
  * Install in the main game script, before the map/reward IIFE.
  * Preview functions never play a card, roll RNG, or change the player's deck.
@@ -4644,6 +4664,11 @@ EXPANSION_CARDS["necro_soul_harvest"]={name:"Soul Harvest",cost:1,type:"Attack",
 EXPANSION_CARDS["necro_march_of_the_dead"]={name:"March of the Dead",cost:2,type:"Skill",desc:"Summon 2 Thralls without spending Souls. If 3 Thralls already active, gain 12 Block instead.",art:"necro_march_of_the_dead",grimoire:"necro",rarity:"Rare",discoveryOnly:true,play:()=>{if(mdNecroThralls().length>=3)block(12);else mdNecroSummon(2)}};
 EXPANSION_CARDS["necro_necromancer_s_covenant"]={name:"Necromancer's Covenant",cost:3,type:"Power",desc:"Once per encounter. When a Thrall expires or is sacrificed, gain 1 Soul and 3 Block.",art:"necro_necromancer_s_covenant",grimoire:"necro",rarity:"Legendary",discoveryOnly:true,play:()=>{state.mdNecroCovenant=true}};
 EXPANSION_CARDS["necro_necronomicon_the_final_chapter"]={name:"Necronomicon: The Final Chapter",cost:3,type:"Attack",desc:"Once per encounter. Consume all Souls, sacrifice all Thralls, deal 7 damage per Soul plus 12 per Thrall, ignoring Block. Exhaust.",art:"necro_necronomicon_the_final_chapter",grimoire:"necro",rarity:"Legendary",discoveryOnly:true,play:()=>{{const souls=mdNecroConsume(6);const thralls=mdNecroThralls().length;state.mdNecroThralls=[];for(let i=0;i<thralls;i++)mdNecroLostThrall();const damage=7*souls+12*thralls;if(damage)attack(damage,true);else log("The Necronomicon lies dormant.");}}};
+// Additional common Spell Discovery card: boosts Thrall end-turn damage for this encounter.
+EXPANSION_CARDS.necro_grave_commander={name:'Grave Commander',cost:2,type:'Skill',
+ desc:'Increase each Thrall attack by 2 this encounter (maximum 7 damage per Thrall).',
+ art:'necro_march_of_the_dead',grimoire:'necro',rarity:'Common',discoveryOnly:true,
+ play:()=>{if(!state)return;const old=state.mdNecroThrallBonus||0;state.mdNecroThrallBonus=Math.min(4,old+2);log('Thralls now deal '+mdNecroThrallAttack()+' damage each turn.');window.MDNecroHUD?.refresh?.();}};
 Object.assign(CARDS, EXPANSION_CARDS);
 Object.assign(window.MDExpansionArtwork,{"necro_grave_touch":"assets/media/necro_grave_touch.png","necro_bone_ward":"assets/media/necro_bone_ward.png","necro_crypt_whisper":"assets/media/necro_crypt_whisper.png","necro_raise_thrall":"assets/media/necro_raise_thrall.png","necro_grave_stitch":"assets/media/necro_grave_stitch.png","necro_death_knell":"assets/media/necro_death_knell.png","necro_last_rites":"assets/media/necro_last_rites.png","necro_requiem":"assets/media/necro_requiem.png","necro_soul_needle":"assets/media/necro_soul_needle.png","necro_grave_tax":"assets/media/necro_grave_tax.png","necro_ossuary":"assets/media/necro_ossuary.png","necro_funeral_bell":"assets/media/necro_funeral_bell.png","necro_wraith_bite":"assets/media/necro_wraith_bite.png","necro_grave_pact":"assets/media/necro_grave_pact.png","necro_bone_barrage":"assets/media/necro_bone_barrage.png","necro_epitaph":"assets/media/necro_epitaph.png","necro_soul_harvest":"assets/media/necro_soul_harvest.png","necro_march_of_the_dead":"assets/media/necro_march_of_the_dead.png","necro_necromancer_s_covenant":"assets/media/necro_necromancer_s_covenant.png","necro_necronomicon_the_final_chapter":"assets/media/necro_necronomicon_the_final_chapter.png"});
 window.MD72SpellIndex=Object.freeze(Object.keys(EXPANSION_CARDS).filter(id=>EXPANSION_CARDS[id].grimoire!=='melee'));
@@ -4808,6 +4833,7 @@ function renderCardFace(element, id, card = CARDS[id]) {
   element.dataset.rarity = visual.rarity;
   if (card.name.length >= 16) element.classList.add('chaos-title-long');
   else if (card.name.length >= 12) element.classList.add('chaos-title-medium');
+  if(state?.mdCardUpgradeLevels?.[id])element.dataset.upgradeLevel='+'+state.mdCardUpgradeLevels[id];
   element.style.setProperty('--chaos-frame', 'url("' + visual.frame + '")');
   const artwork = cardArtElement('div', 'chaos-art');
   artwork.appendChild(createCardArtwork(id, {card, lazy:false}));
@@ -7955,7 +7981,7 @@ const baseHP=MD_A2_BOSS[n.enemyKind]?.hp??(n.enemyKind==='ty'?325:n.type==='skul
 const wolfHP=Math.max(1,Math.round((packKind?MD_PACKS[packKind].hp:25)*enemyMultiplier));
 const hp=n.enemyKind==='ty'?325:n.type==='skull'&&n.enemyKind==='malthorne'?175:wolfPack?wolfHP*packCount:Math.max(1,Math.round(baseHP*enemyMultiplier));
 document.body.classList.toggle('md-fodder-facing-left',n.type==='fodder');
-if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdRoomNumber=Math.max(1,Math.min(44,(mdAct-1)*22+(Number(n.row)||0)+1));state.mdRoomDamageMultiplier=n.type==='skull'?1:(mdAct===1?0.92:1)*(1+0.60*((mdAct-1)+Math.pow(Math.min(20,Math.max(0,Number(n.row)||0))/20,1.35)));if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdSoulBoss=n.type==='skull'&&!MD_A2_BOSS[n.enemyKind]&&n.enemyKind!=='malthorne';state.mdPrisons=[];state.mdSoulConsumed=[];state.mdPrisonTarget=null;state.mdLastSoulPrisonTurn=-99;state.mdSoulPrisonPending=0;state.mdSoulFeasts=0;state.mdSoulbound=0;state.mdNecroSouls=0;state.mdNecroThralls=[];state.mdNecroCovenant=false;state.encounterId=(state.encounterId||0)+1;state.encounterClosed=false;state.chefEscaped=false;state.chefManaPenalty=0;state.chefCoinsStolen=0;state.enemyType=MD_A2_BOSS[n.enemyKind]?n.enemyKind:n.enemyKind==='ty'?'ty':n.type==='skull'&&n.enemyKind==='malthorne'?'malthorne':['celestine','nyxara','mirielle'].includes(n.enemyKind)?n.enemyKind:chef?'chef':aspenor?'aspenor':seraphine?'seraphine':wolfPack?'wolfpack':weeping?'weeping':moth?'moth':lamia?'lamia':mai?'mai':suu?'suu':firstKitsune?'kitsune':'archmage';state.lamiaCoilShield=0;state.lamiaCoilReady=false;state.playerPoison=0;state.mdBurn=0;state.mdBurnPower=0;state.mdManaDevour=0;state.mdAspenorLastMove='';
+if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdRoomNumber=Math.max(1,Math.min(44,(mdAct-1)*22+(Number(n.row)||0)+1));state.mdRoomDamageMultiplier=n.type==='skull'?1:(mdAct===1?0.92:1)*(1+0.60*((mdAct-1)+Math.pow(Math.min(20,Math.max(0,Number(n.row)||0))/20,1.35)));if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdSoulBoss=n.type==='skull'&&!MD_A2_BOSS[n.enemyKind]&&n.enemyKind!=='malthorne';state.mdPrisons=[];state.mdSoulConsumed=[];state.mdPrisonTarget=null;state.mdLastSoulPrisonTurn=-99;state.mdSoulPrisonPending=0;state.mdSoulFeasts=0;state.mdSoulbound=0;state.mdNecroSouls=0;state.mdNecroThralls=[];state.mdNecroThrallBonus=0;state.mdNecroCovenant=false;state.encounterId=(state.encounterId||0)+1;state.encounterClosed=false;state.chefEscaped=false;state.chefManaPenalty=0;state.chefCoinsStolen=0;state.enemyType=MD_A2_BOSS[n.enemyKind]?n.enemyKind:n.enemyKind==='ty'?'ty':n.type==='skull'&&n.enemyKind==='malthorne'?'malthorne':['celestine','nyxara','mirielle'].includes(n.enemyKind)?n.enemyKind:chef?'chef':aspenor?'aspenor':seraphine?'seraphine':wolfPack?'wolfpack':weeping?'weeping':moth?'moth':lamia?'lamia':mai?'mai':suu?'suu':firstKitsune?'kitsune':'archmage';state.lamiaCoilShield=0;state.lamiaCoilReady=false;state.playerPoison=0;state.mdBurn=0;state.mdBurnPower=0;state.mdManaDevour=0;state.mdAspenorLastMove='';
  state.mdCommittedIntent=null;state.mdCommittedIntentTurn=null;state.mdMirrorHP=0;state.mdMirrorSummoned=false;state.mdMirrorDefeated=false;state.mdMirrorTarget=false;state.mdMirrorPoison=0;state.mdMirrorWeak=0;state.mdWeb=0;state.mdNextCardTax=0;state.mdNextSkillTax=0;
  state.mdJudgmentMarks=0;state.mdJudgmentAnnounced=false;state.mdCelestineAbsolved=false;state.mdCelestineLockedIntent=null;state.mdWebLockPending=0;state.mdWebLockedIndex=null;state.mdWebLockedTurn=null;state.maiAirborne=false;state.maiFlightAction=-1;state.suuAbsorption=0;state.suuAbsorbAction=-1;state.suuAlreadySplit=false;state.suuLocks=[0,0,0];state.suuCharmUntilTurn=0;state.playerVulnerableTurns=0;state.petalLamentDone=false;state.packKind=packKind;state.packStolen=packKind?Array(packCount).fill(0):null;state.packDamageBudget=Math.min(30,Math.max(18,Math.round(18*enemyMultiplier)));state.wolves=wolfPack?Array(packCount).fill(wolfHP):null;state.wolfPoison=wolfPack?Array(packCount).fill(0):null;state.wolfWeak=wolfPack?Array(packCount).fill(0):null;state.wolfMaxHP=wolfHP;state.wolfTarget=0;state.bleedTurns=0;state.bleedDamage=0;state.bindTurns=0;state.enemyDodge=0;
 for(const flag of Object.keys(state)){if(flag.startsWith('exp'))delete state[flag]}mdExpTurnStart();state.mdA2Phase=1;state.mdA2Fury=0;state.mdA2Resonance=0;state.mdA2Overload=0;state.mdA2LastHP=hp;state.mdA2ChargeReady=false;state.mdA2ChargeDamage=0;state.enemyMax=hp;state.enemyHP=hp;state.hp=runHP;state.enemyBlock=0;state.block=0;state.energy=3+(bonusManaBattles>0?1:0);state.strength=(state.mapStrength||0)+(romanceBattles>0?2:0);state.ward=false;state.summon=0;state.turn=1;state.enemyPoison=0;state.enemyWeak=0;state.playerWeak=0;state.packPower=0;state.combo=0;state.instability=0;state.surgeBonus=0;state.rangerFocus=0;state.bossPhase=1;state.mdTyHunger=0;state.mdTyFeastDamage=0;state.mdTyFeastInterrupted=false;state.mdTyFeastResolved=false;state.mdTyRevenge=false;state.mdTyTranceUsed=false;state.mdTyFeastSucceeded=false;state.mdTyFoodComaUsed=false;state.mdTyJustReset=false;state.mdTyLastHeavyTurn=-99;state.mdTyLastHeavyKind="";state.mdTyPhillySaid=false;state.mdTyReceiptDone=false;state.mdTyReceiptBonus=false;state.mdTyReviewPending=false;state.mdTyReviewDone=false;state.mdTyHandDone=false;state.mdBloodHunt=0;state.mdBloodHuntTurn=-1;state.mdAttacksPlayed=0;state.bossPower=0;state.bossCharge=0;state.bossAction=0;if(state.enemyType==='mirielle'){state.mdMirrorHP=0;state.mdMirrorSummoned=false;state.mdMirrorTarget=false;state.mdMirrorPoison=0;state.mdMirrorWeak=0;}state.intentIndex=0;state.lunarPhase=0;state.lunarProgress=0;state.lunarLast='';state.lunarMana=0;state.lunarPlayerStrength=0;state.lunarBossStrength=0;state.lunarStrengthTurns=0;state.deck=rand([...state.deck,...state.hand,...state.discard,...(state.mdLegendaryExhausted||[]),...(state.mdNoxiousExhausted||[])]);state.mdNoxiousExhausted=[];state.mdNoxiousUsed=false;state.mdLegendaryExhausted=[];state.mdLegendaryUsed=[];state.hand=[];state.discard=[];draw(6);if((state.eventBonusDrawBattles||0)>0){draw(1);state.eventBonusDrawBattles--;}if((state.eventProtectionBattles||0)>0){state.block+=15;state.eventProtectionBattles--;}lunarStartBattle();busy=false;render();if(state.enemyType==='ty'){window.MoonlightSoundtrack?.enterTy();mdTySpeech("Name's Ty. Y'all know anywhere around here that makes a good cheesesteak?",3000);}if(chef){window.MoonlightSoundtrack?.enterChef();if(typeof chefSpeak==='function'){chefSpeak("Hey man, I know you're on an adventure right now, but can I hold $5 ?");const battle=state,encounter=state.encounterId;chefDialogueTimer=setTimeout(()=>{chefDialogueTimer=null;if(state!==battle||state.encounterId!==encounter||state.chefEscaped)return;const bubble=document.getElementById('chefDialogue');if(bubble)bubble.hidden=true;},7000);}}log(n.enemyKind==='ty'?'STAR ENCOUNTER · TY WITH THE PAPER BAG':chef?'STAR ENCOUNTER · HUNGRY CHEF':n.type==='skull'?(MD_A2_BOSS[n.enemyKind]?'ACT II STORY BOSS · '+MD_A2_BOSS[n.enemyKind].name:n.enemyKind==='malthorne'?'FINAL BOSS · MALTHORNE · EMERALD HELLFANG':'FINAL BOSS · SHADOW ARCHMAGE'):n.type==='moon'?(n.enemyKind==='celestine'?'MOON MINI-BOSS · CELESTINE · THE BROKEN SERAPH':n.enemyKind==='nyxara'?'MOON MINI-BOSS · NYXARA · THE VELVET WIDOW':n.enemyKind==='mirielle'?'MOON MINI-BOSS · MIRIELLE · THE SHATTERED BALLERINA':aspenor?'MOON MINI-BOSS · ASPENOR · THE MOONFIRE DRAGON':seraphine?'MOON MINI-BOSS · LADY SERAPHINE · THE BLOOD COUNTESS':mai?'MOON MINI-BOSS · MAI, THE FALLEN':lamia?'MOON MINI-BOSS · LAMIA, THE SERPENT SORCERESS':'MOON MINI-BOSS · ECLIPSE MOTH'):(wolfPack?(state.packKind&&MD_PACKS[state.packKind]?'LESSER MINIONS APPEAR!\n'+mdPackName().toUpperCase():'STAR ENCOUNTER · THORNBOUND WOLF PACK · THREE PREDATORS'):weeping?'STAR ENCOUNTER · WEEPING PETAL · THE FORSAKEN BLOSSOM':moth?'STAR ENCOUNTER · ECLIPSE MOTH · LUNAR HORROR':lamia?'STAR ENCOUNTER · LAMIA · SERPENT SORCERESS':mai?'STAR ENCOUNTER · MAI, THE FALLEN':suu?'STAR ENCOUNTER · SUU · GIANT SLIME':firstKitsune?'STAR ENCOUNTER · AMETHYST KITSUNE · TRICKSTER':'SKIRMISH · MOONLIT SHADE'));}
@@ -8342,6 +8368,32 @@ const restart=document.getElementById('restartBtn'),again=document.getElementByI
   }
   window.MDMopsyBridge={
     getState:()=>state,
+    listCardUpgrades(){
+      if(!state)return [];
+      const ids=[...(state.deck||[]),...(state.hand||[]),...(state.discard||[])];
+      const counts=new Map();for(const id of ids)if(CARDS[id])counts.set(id,(counts.get(id)||0)+1);
+      const upgrades=state.mdCardUpgradeLevels||{};
+      return [...counts].map(([id,count])=>{
+        const card=CARDS[id],rarity=(card.rarity||'Common').toLowerCase(),level=Math.min(2,upgrades[id]||0);
+        const locked=rarity==='rare'||rarity==='legendary';
+        const benefit=card.type==='Attack'?'+3 damage on the first attack hit':'+2 Block/Healing on the first applicable effect (otherwise +2 Block)';
+        return {id,name:card.name,cost:card.cost,type:card.type,count,desc:card.desc,level,rarity,
+         locked,price:level===0?50:level===1?100:0,
+         next:level>=2?'MAX LEVEL':(card.type==='Attack'?'+ '+(3*(level+1))+' first-hit damage':'+ '+(2*(level+1))+' Block/Healing'),benefit};
+      }).sort((a,b)=>a.name.localeCompare(b.name));
+    },
+    upgradeCommonCard(id){
+      if(!currentRun()||!state)return {ok:false,error:'No dungeon run available.'};
+      const info=this.listCardUpgrades().find(x=>x.id===id);
+      if(!info)return {ok:false,error:'Card is not in this deck.'};
+      if(info.locked)return {ok:false,error:'Rare and Legendary cards cannot be upgraded.'};
+      if(info.level>=2)return {ok:false,error:'Already at maximum upgrade level.'};
+      if(coins<info.price)return {ok:false,error:'Not enough Moon Coins.'};
+      addCoins(-info.price);
+      state.mdCardUpgradeLevels??={};state.mdCardUpgradeLevels[id]=info.level+1;
+      update();mdRunCheckpoint('mopsy-card-upgrade');
+      return {ok:true,name:info.name,level:info.level+1,price:info.price};
+    },
     getCoins:()=>coins,
     increaseMaxHP(amount){if(!currentRun()||!state)return {ok:false,error:'No active dungeon run.'};const gained=mdGrantMaximumHP(amount);if(gained<=0)return {ok:false,error:'Maximum HP has reached 120.'};update();mdRunCheckpoint('mopsy-vitality-purchased');return {ok:true,gained,maxHP:state.maxHP,hp:state.hp};},
     getCorruption:()=>corruption,
@@ -10923,6 +10975,7 @@ body.md-mopsy-open{overflow:hidden;}
       select.value=String(session.scene);select.addEventListener('change',()=>{session.scene=Number(select.value);renderScene();});toolbar.appendChild(select);
       toolbar.append(control('Random Scene',()=>{session.scene=Math.floor(Math.random()*SCENES.length);rebuildToolbar();renderScene();}),control('450 Coins',()=>{session.demo.coins=450;refresh();say('Demo purse refilled! Even my accounting is imaginary in here.');}),control('0 Coins',()=>{session.demo.coins=0;refresh();say('Demo wallet: empty! Try a Buy button to hear my response.');}),control('Restock',()=>{session.stock=Object.fromEntries(PRODUCTS.map(p=>[p.id,1+Math.floor(Math.random()*2)]));session.stock.vitality=1;refresh();say('Test shelves restocked! The real dungeon is unchanged.');}));
     }
+    toolbar.append(control('✦ Upgrade Cards',()=>openUpgradeCards(),'md-mopsy-card-upgrades'));
     const vitality=control('♥ Vitality Elixir · 120 Coins · +8 Max HP',()=>{
       if(!session||closing||session.purchasing)return;
       if(session.stock.vitality<=0){say('Sold out, superstar! One Vitality Elixir per visit.');return;}
@@ -10949,6 +11002,51 @@ body.md-mopsy-open{overflow:hidden;}
     },'md-mopsy-inventory-button'));
     if(session.demo)toolbar.append(control('Back to Test Menu',()=>close(true),'md-mopsy-test-exit'));
   }
+  function openUpgradeCards(){
+    if(!session||closing)return;
+    let dialog=overlay.querySelector('#mdMopsyCardUpgradePanel');
+    if(!dialog){
+      dialog=document.createElement('section');dialog.id='mdMopsyCardUpgradePanel';dialog.setAttribute('role','dialog');
+      dialog.setAttribute('aria-label','Upgrade Common Cards');overlay.append(dialog);
+    }
+    const cards=session.demo?
+      ([
+       {id:'demo-skill',name:'Bone Ward',cost:1,type:'Skill',count:2,desc:'Gain 9 Block and 1 Soul.',level:0,locked:false,price:50,next:'+2 Block'},
+       {id:'demo-attack',name:'Grave Touch',cost:1,type:'Attack',count:2,desc:'Deal 7 damage. Gain 1 Soul.',level:0,locked:false,price:50,next:'+3 first-hit damage'}].map(c=>{c.level=session.demo.cardLevels?.[c.id]||0;c.price=c.level===0?50:c.level===1?100:0;return c;}))
+      :window.MDMopsyBridge?.listCardUpgrades?.()||[];
+    const title=document.createElement('h2');title.textContent='✦ Mopsy’s Card Upgrades ✦';
+    const explanation=document.createElement('p');explanation.textContent='Common cards only. Level 1: 50 coins · Level 2: 100 coins. An upgrade applies to all copies of that card name in your current run.';
+    const balanceDisplay=document.createElement('p');balanceDisplay.className='md-upgrade-coins';balanceDisplay.textContent='Moon Coins: '+money();
+    const close=document.createElement('button');close.type='button';close.className='md-upgrade-close';close.textContent='RETURN TO SHOP';close.addEventListener('click',()=>{dialog.hidden=true;refresh();});
+    const grid=document.createElement('div');grid.className='md-upgrade-grid';
+    if(!cards.length){const empty=document.createElement('p');empty.textContent='No eligible deck cards found for this run.';grid.append(empty);}
+    for(const item of cards){
+      const row=document.createElement('article');row.className='md-upgrade-card';
+      const heading=document.createElement('h3');heading.textContent=item.name+' ×'+item.count+' · '+item.cost+' Mana';
+      const meta=document.createElement('small');meta.textContent=item.rarity+' · Level '+item.level+'/2';
+      const current=document.createElement('p');current.textContent='CURRENT: '+item.desc;
+      const next=document.createElement('p');next.textContent=item.locked?'Rare/Legendary — cannot upgrade':item.level>=2?'MAX LEVEL':'UPGRADED: '+item.desc+' · '+item.next;
+      const action=document.createElement('button');action.type='button';action.textContent=item.locked?'LOCKED':item.level>=2?'MAX LEVEL':'UPGRADE · '+item.price+' COINS';
+      action.disabled=item.locked||item.level>=2||money()<item.price;
+      action.addEventListener('click',()=>{
+        if(session.demo){
+          if(money()<item.price)return;
+          session.demo.coins-=item.price;
+          session.demo.cardLevels??={};session.demo.cardLevels[item.id]=(session.demo.cardLevels[item.id]||0)+1;
+          const nextLevel=session.demo.cardLevels[item.id];
+          item.level=nextLevel;item.price=nextLevel===1?100:0;
+          renderUpgradeCards();return;
+        }
+        const result=window.MDMopsyBridge?.upgradeCommonCard?.(item.id);
+        if(!result?.ok){say(result?.error||'Upgrade unavailable.');return;}
+        say('Your '+item.name+' is now level '+result.level+'! ♡');renderUpgradeCards();refresh();
+      });
+      row.append(heading,meta,current,next,action);grid.append(row);
+    }
+    dialog.replaceChildren(title,explanation,balanceDisplay,grid,close);
+    dialog.hidden=false;
+    function renderUpgradeCards(){dialog.hidden=true;openUpgradeCards();}
+  }
   function renderScene(){
     if(!session)return;
     const scene=SCENES[session.scene];stage.dataset.scene=scene.id;stage.replaceChildren();
@@ -10968,6 +11066,13 @@ body.md-mopsy-open{overflow:hidden;}
       buy.addEventListener('focus',()=>{if(!closing)say(p.inspect);});
       stage.append(inspect,name,desc,price,buy,quantity);
     });
+    if(scene.id==='green'){
+      // The illustrated Upgrade Cards button in the Emerald Witch shop is clickable.
+      const upgradeHotspot=place(element('button','md-mopsy-upgrade-hotspot'),[865,475,500,155]);
+      upgradeHotspot.type='button';upgradeHotspot.setAttribute('aria-label','Open Mopsy card upgrades');
+      upgradeHotspot.title='Upgrade Common cards for 50 or 100 Moon Coins';
+      upgradeHotspot.addEventListener('click',()=>openUpgradeCards());stage.appendChild(upgradeHotspot);
+    }
     const leaveButton=place(element('button','md-mopsy-leave'),GEOMETRY.leave);leaveButton.type='button';leaveButton.setAttribute('aria-label','Leave shop');leaveButton.title='Leave Shop';leaveButton.appendChild(element('span','md-mopsy-leave-label','Leave Shop'));leaveButton.addEventListener('click',leave);stage.appendChild(leaveButton);
     refresh();say(choose(LINES.enter));
   }
@@ -11018,6 +11123,7 @@ body.md-mopsy-open{overflow:hidden;}
   }
   function close(toMenu=false){
     if(!session)return;
+    const upgradePanel=overlay?.querySelector('#mdMopsyCardUpgradePanel');if(upgradePanel)upgradePanel.hidden=true;
     const old=session;session=null;closing=false;overlay.hidden=true;document.body.classList.remove('md-mopsy-open');
     window.MDInventory?.setTestSession?.(null);
     if(window.MoonlightSoundtrack?.leaveShop)window.MoonlightSoundtrack.leaveShop();else window.MoonlightSoundtrack?.setMode(old.previousMode||'main');
@@ -15728,7 +15834,7 @@ window.MDStoryProfile={get,snapshot,restore,syncFlags,syncActI,awardBoss,install
 <script id="md-v20-transition-bridge">
 (()=>{'use strict';
  const IMAGES=["assets/ui/loading-isa.webp","assets/ui/loading-athena.webp","assets/ui/loading-mopsy.webp","assets/ui/loading-rei.webp"];
- let layer,photo,busy=false,timer=0,lastIndex=-1;
+ let layer,photo,busy=false,timer=0,lastIndex=-1,lastFinished=0;
  function build(){
   if(layer)return;
   layer=document.createElement('div');layer.id='mdEncounterLoading';
@@ -15747,12 +15853,19 @@ window.MDStoryProfile={get,snapshot,restore,syncFlags,syncActI,awardBoss,install
  function play(onDone){
   const done=typeof onDone==='function'?onDone:()=>{};
   if(busy){done();return false;}
+  if(lastFinished&&Date.now()-lastFinished<1100){done();return false;}
   build();busy=true;
   lastIndex=randomIndex();
-  photo.src=IMAGES[lastIndex];
-  layer.style.display='flex';
-  clearTimeout(timer);
-  timer=setTimeout(()=>{layer.style.display='none';busy=false;try{done();}catch(err){console.error('Scene resume failed',err)}},1900);
+  // Preload the target before exposing the img. Never show yesterday's frame.
+  layer.style.display='none';photo.removeAttribute('src');
+  const selected=IMAGES[lastIndex],preload=new Image();let revealed=false;
+  const reveal=()=>{
+   if(revealed||!busy)return;revealed=true;photo.src=selected;layer.style.display='flex';
+   clearTimeout(timer);
+   timer=setTimeout(()=>{layer.style.display='none';busy=false;lastFinished=Date.now();try{done();}catch(err){console.error('Scene resume failed',err)}},1900);
+  };
+  preload.onload=reveal;preload.onerror=reveal;preload.src=selected;
+  if(preload.complete)reveal();
   return true;
  }
  window.MDEncounterTransition={play,get active(){return busy},images:IMAGES.length};
@@ -15846,11 +15959,13 @@ window.MDStoryProfile={get,snapshot,restore,syncFlags,syncActI,awardBoss,install
   for(const [kind,coords,asset] of [['soul',soulXs,'md-necro-soul-lit.png'],['thrall',thrallXs,'md-necro-thrall-lit.png']]){
    coords.forEach((x,i)=>{const icon=document.createElement('img');icon.className='md-necro-lit '+kind;icon.dataset.kind=kind;icon.dataset.index=String(i);icon.src='assets/media/'+asset;icon.alt='';icon.style.left=x/2172*100+'%';hud.appendChild(icon);});
   }
+  const damage=document.createElement('span');damage.className='md-necro-damage';damage.setAttribute('aria-live','polite');hud.appendChild(damage);
   host.appendChild(hud);return hud;
  }
  window.MDNecroHUD={refresh(){const el=ensure();if(!el)return;const visible=!!state&&(chosenDeck==='necro'||(state.deck||[]).some(id=>id.startsWith('necro_'))||(state.hand||[]).some(id=>id.startsWith('necro_')));el.hidden=!visible;if(!visible)return;
   const souls=Math.min(6,Math.max(0,state.mdNecroSouls||0)),thralls=Math.min(3,Math.max(0,(state.mdNecroThralls||[]).length));el.setAttribute('aria-label','Souls '+souls+'/6; Thralls '+thralls+'/3');
   el.querySelectorAll('.md-necro-lit').forEach(icon=>icon.classList.toggle('active',Number(icon.dataset.index)<(icon.dataset.kind==='soul'?souls:thralls)));
+  const damage=el.querySelector('.md-necro-damage');if(damage){const per=typeof mdNecroThrallAttack==='function'?mdNecroThrallAttack():3;damage.textContent='THRALL DMG  '+per+' EACH · '+(per*thralls)+'/TURN';}
  }};
 })();
 </script><style id="md-mega-pass2-ui">
@@ -16047,4 +16162,32 @@ body.md-run-active-ui [id*="QuickTest"]{display:none!important;visibility:hidden
 })();
 </script>
 
+<style id="md-1130-mopsy-necro-results">
+#mdMegaDefeat .md-defeat-stage[data-stage="results"]{background-image:url('assets/media/md-defeat-results-clean.webp')!important}
+#mdMegaDefeat .md-defeat-stage[data-stage="results"]:after{display:none!important}
+
+#mdNecroHUD .md-necro-damage{position:absolute;right:2%;bottom:3%;width:42%;font:700 clamp(7px,.73vw,11px) Georgia,serif;text-align:center;white-space:nowrap;letter-spacing:.02em;color:#fbe6ad;text-shadow:0 2px 2px #08030d,0 0 4px #0b031a;pointer-events:none}
+.md-mopsy-upgrade-hotspot{z-index:60!important;cursor:pointer!important;background:transparent!important;border:0!important;outline:none!important}
+.md-mopsy-upgrade-hotspot:focus-visible{outline:3px solid #ffe5ad!important;border-radius:12px}
+#mdMopsyCardUpgradePanel{position:absolute;z-index:200;inset:0;overflow:auto;background:linear-gradient(160deg,#170825f7,#230c38f7);padding:clamp(15px,2vw,40px);color:#ffe5b5;text-align:center}
+#mdMopsyCardUpgradePanel[hidden]{display:none!important}
+#mdMopsyCardUpgradePanel h2{font:700 clamp(20px,3vw,38px) Georgia,serif;margin:8px auto}
+#mdMopsyCardUpgradePanel>p{font:15px/1.5 Georgia,serif;max-width:770px;margin:10px auto}
+.md-upgrade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:20px auto;max-width:1200px;text-align:left}
+.md-upgrade-card{border:2px solid #dfb66c;border-radius:10px;background:linear-gradient(#3a184e,#160a25);padding:13px;min-width:0;box-shadow:0 4px 13px #0006}
+.md-upgrade-card h3{font:700 18px Georgia,serif;color:#fbe9c2;margin:0 0 4px}
+.md-upgrade-card small{color:#d9a7ec}.md-upgrade-card p{font:13px/1.4 Georgia,serif;overflow-wrap:anywhere}
+.md-upgrade-card button,.md-upgrade-close{background:linear-gradient(#723583,#30143e);border:1px solid #f8c87b;color:#ffe5b7;border-radius:6px;padding:9px 13px;font:700 13px Georgia,serif;cursor:pointer}
+.md-upgrade-card button:disabled{opacity:.5;cursor:not-allowed}.md-upgrade-close{margin:9px auto 25px}
+/* Exact defeat artwork contains sample numbers baked into its lower panel. Hide only that text strip;
+   preserve the decorative upper icons and replace the entire lower numbers row with live values. */
+#mdMegaDefeat .md-defeat-stage[data-stage="results"]:after{content:"";position:absolute;left:10.3%;right:10.8%;bottom:5.7%;height:9.7%;background:#3a0010;pointer-events:none;z-index:1}
+#mdMegaDefeat .md-defeat-numbers{left:10.7%!important;right:11.2%!important;bottom:6.0%!important;height:10.5%!important;z-index:3!important;gap:0!important;align-items:stretch!important}
+#mdMegaDefeat .md-defeat-numbers section{padding:0 5px;justify-content:center!important;gap:0!important}
+#mdMegaDefeat .md-defeat-numbers section+section{border-left:1px solid #c87c43}
+#mdMegaDefeat .md-defeat-numbers small{font-size:clamp(11px,1.3vw,19px)!important;line-height:1.13!important}
+#mdMegaDefeat .md-defeat-numbers strong{font-size:clamp(17px,2.3vw,34px)!important;line-height:1.1!important}
+#mdMegaDefeat .md-defeat-menu{z-index:5!important}
+@media(max-width:700px){#mdMegaDefeat .md-defeat-numbers small{font-size:7px!important}#mdMegaDefeat .md-defeat-numbers strong{font-size:12px!important}}
+</style>
 </body></html>
