@@ -2983,9 +2983,18 @@ body.md-act2-combat #mdAct2IntegrityTest,body.md-act2-combat #md2TestLaunch,body
  }
 }
 </style>
-</head><body><div class="game"><header class="hud"><div class="logo"><img class="hud-logo-art" alt="Moonlight Duel" src="2f22d1b4265cbbd5751c3ed5.png"></div><div class="hud-center"><img class="hud-portrait" id="hudPortrait" alt="Isa portrait" src="9faa605c076e5dac214565a5.png"><div class="hud-identity"><span class="hudstat" id="heroName">Isa</span><small id="heroTitle">The Mooncaller</small></div><span class="hudstat hud-health">❤️ <b id="topHP">82/82</b></span></div><div class="floor">The Sunken Basilica<small>ACT I · MOONLIT RUINS</small></div><div class="top-actions"><button class="iconbtn" id="helpBtn" title="How to play">?</button><button class="iconbtn" id="restartBtn" title="Restart">↻</button></div></header><section class="arena" id="arena"><div class="status-row" id="statusRow"></div><div id="mdChefTurnCounter" role="status" aria-live="polite" aria-label="Chef encounter turn count" hidden><div class="chef-counter-kicker">☾ CHEF'S ESCAPE ☽</div><div class="chef-counter-number" id="mdChefTurnNumber">TURN 1 / 5</div><div class="chef-counter-pips" id="mdChefTurnPips"><i class="used"></i><i></i><i></i><i></i><i></i></div><div class="chef-counter-foot" id="mdChefTurnFoot">4 turns until escape</div></div><div class="stars"></div><div class="art-moon-haze"></div><div class="petals" id="petals"></div><div class="intent" id="intent">☠ Preparing a spell</div><div class="combatlog" id="combatlog"></div><div class="actor player" id="playerActor"><img alt="Isa or Rei standing on the battlefield" class="isa-portrait" id="heroSprite"/></div><div class="actor enemy" id="enemyActor"><img alt="Shadow Archmage" class="archmage-art" src="204110a13624aec8588cd73a.webp"/></div><div class="unitbar p"><div class="name" id="playerLabel">ISA · THE MOONCALLER</div><div class="track"><div class="fill" id="playerFill"></div><span id="playerHP">82/82</span></div><div class="name shield-status" id="playerBlock">✧ 0 Block</div></div><div class="unitbar e"><div class="name" id="enemyLabel">SHADOW ARCHMAGE</div><div class="track"><div class="fill" id="enemyFill"></div><span id="enemyHP">114/114</span></div><div class="name shield-status" id="enemyBlock">✧ 0 Block</div></div><div class="toast" id="toast"></div><div class="battle-ornament ornament-left">✦ ☽ ✦</div><div class="battle-ornament ornament-right">✦ ☾ ✦</div></section><section class="lower"><div class="energyzone"><div class="energy"><span id="energy">3/3</span><small>ENERGY</small></div><button aria-label="Draw pile" class="pile pile-deck" title="Draw pile" type="button"><div class="pile-art"></div><span><b id="deckCount">0</b></span></button></div><div class="hand-area"><div class="cards" id="hand"></div></div><div class="turnzone"><button class="turnbtn" id="endTurn">☾ End Turn</button><div class="hint">Tap a card to play · ⓘ to inspect<br/>End turn discards your hand · Draw 5 next turn</div></div><button aria-label="Discard pile" class="pile pile-discard" title="Discard pile" type="button"><div class="pile-art"></div><span><b id="discardCount">0</b></span></button></section></div>
+<style id="md-mega-mana-tax-style">.card .chaos-cost.md-taxed-mana{color:#ff7676!important;text-shadow:0 1px 3px #2a0606,0 0 5px #ff4545!important;}</style>
+<style id="md-necro-card-hud-css">
+#mdNecroHUD{position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:min(540px,52vw);aspect-ratio:2172/685;background:url('assets/media/md-necro-hud-empty.png') center/100% 100% no-repeat;z-index:8;pointer-events:none;image-rendering:pixelated;}
+#mdNecroHUD[hidden]{display:none!important}.lower{position:relative}
+#mdNecroHUD .md-necro-lit{position:absolute;top:53.576%;transform:translate(-50%,-50%);object-fit:fill;opacity:0;image-rendering:pixelated;}
+#mdNecroHUD .md-necro-lit.active{opacity:1}#mdNecroHUD .soul{width:3.545%;height:12.117%;}#mdNecroHUD .thrall{width:4.604%;height:16.204%;}
+.chaos-card.necro-card .chaos-name{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.04!important;max-height:15%!important;}
+.chaos-card.necro-card .chaos-desc{white-space:normal!important;overflow-wrap:break-word!important;line-height:1.12!important;}
+@media(max-width:700px){#mdNecroHUD{width:min(390px,64vw);top:-6px}}
+</style></head><body><div class="game"><header class="hud"><div class="logo"><img class="hud-logo-art" alt="Moonlight Duel" src="2f22d1b4265cbbd5751c3ed5.png"></div><div class="hud-center"><img class="hud-portrait" id="hudPortrait" alt="Isa portrait" src="9faa605c076e5dac214565a5.png"><div class="hud-identity"><span class="hudstat" id="heroName">Isa</span><small id="heroTitle">The Mooncaller</small></div><span class="hudstat hud-health">❤️ <b id="topHP">82/82</b></span></div><div class="floor">The Sunken Basilica<small>ACT I · MOONLIT RUINS</small></div><div class="top-actions"><button class="iconbtn" id="helpBtn" title="How to play">?</button><button class="iconbtn" id="restartBtn" title="Restart">↻</button></div></header><section class="arena" id="arena"><div class="status-row" id="statusRow"></div><div id="mdChefTurnCounter" role="status" aria-live="polite" aria-label="Chef encounter turn count" hidden><div class="chef-counter-kicker">☾ CHEF'S ESCAPE ☽</div><div class="chef-counter-number" id="mdChefTurnNumber">TURN 1 / 5</div><div class="chef-counter-pips" id="mdChefTurnPips"><i class="used"></i><i></i><i></i><i></i><i></i></div><div class="chef-counter-foot" id="mdChefTurnFoot">4 turns until escape</div></div><div class="stars"></div><div class="art-moon-haze"></div><div class="petals" id="petals"></div><div class="intent" id="intent">☠ Preparing a spell</div><div class="combatlog" id="combatlog"></div><div class="actor player" id="playerActor"><img alt="Isa or Rei standing on the battlefield" class="isa-portrait" id="heroSprite"/></div><div class="actor enemy" id="enemyActor"><img alt="Shadow Archmage" class="archmage-art" src="204110a13624aec8588cd73a.webp"/></div><div class="unitbar p"><div class="name" id="playerLabel">ISA · THE MOONCALLER</div><div class="track"><div class="fill" id="playerFill"></div><span id="playerHP">82/82</span></div><div class="name shield-status" id="playerBlock">✧ 0 Block</div></div><div class="unitbar e"><div class="name" id="enemyLabel">SHADOW ARCHMAGE</div><div class="track"><div class="fill" id="enemyFill"></div><span id="enemyHP">114/114</span></div><div class="name shield-status" id="enemyBlock">✧ 0 Block</div></div><div class="toast" id="toast"></div><div class="battle-ornament ornament-left">✦ ☽ ✦</div><div class="battle-ornament ornament-right">✦ ☾ ✦</div></section><section class="lower"><div class="energyzone"><div class="energy"><span id="energy">3/3</span><small>ENERGY</small></div><button aria-label="Draw pile" class="pile pile-deck" title="Draw pile" type="button"><div class="pile-art"></div><span><b id="deckCount">0</b></span></button></div><div class="hand-area"><div class="cards" id="hand"></div></div><div class="turnzone"><button class="turnbtn" id="endTurn">☾ End Turn</button><div class="hint">Tap a card to play · ⓘ to inspect<br/>End turn discards your hand · Draw 5 next turn</div></div><button aria-label="Discard pile" class="pile pile-discard" title="Discard pile" type="button"><div class="pile-art"></div><span><b id="discardCount">0</b></span></button></section></div>
 <div class="overlay hidden" id="startOverlay"><div class="modal md-final-selection" role="dialog" aria-label="Select your sorcerer and grimoire">
-  <div class="md-final-art" id="mdFinalSelectionArt"><img class="md-final-background" alt="Moonlight Duel: choose your sorcerer and grimoire" src="assets/media/e93124f2e433ddcf.webp" />
+  <div class="md-final-art" id="mdFinalSelectionArt"><img class="md-final-background" alt="Moonlight Duel: choose your sorcerer and grimoire" src="assets/media/md-necromancer-select.png" />
   <button class="choice md-art-hit md-hero-hit" data-hero="isa" style="--x:6%;--y:16%;--w:42%;--h:29%" aria-label="ISA — Crystal Gauge, Healing"></button>
   <button class="choice md-art-hit md-hero-hit" data-hero="rei" style="--x:52%;--y:16%;--w:42%;--h:29%" aria-label="REI — Arcane Burst, Damage"></button>
   <div class="deck-picker md-art-deck-picker"><div id="deckOptions" class="deck-options md-art-deck-options"></div><p class="md-hidden-description" id="deckDescription" aria-live="polite"></p></div>
@@ -3686,6 +3695,7 @@ const DECKS = {
       "battleheal"
     ]
   },
+  "necro": {"title":"Necronomicon Grimoire","icon":"☠","tag":"Souls · Thralls · Sacrifice","desc":"Harvest up to six Souls, raise up to three Thralls, then sacrifice them for powerful effects.","cards":["necro_grave_touch", "necro_grave_touch", "necro_bone_ward", "necro_bone_ward", "necro_crypt_whisper", "necro_crypt_whisper", "necro_raise_thrall", "necro_raise_thrall", "necro_grave_stitch", "necro_grave_stitch", "necro_death_knell", "necro_death_knell", "necro_last_rites", "necro_last_rites", "necro_requiem"]},
   "ranger": {
     "title": "Ranger Grimoire",
     "icon": "🏹",
@@ -3809,6 +3819,20 @@ function consumeRangerFocusBonus() {
 }
 
 
+
+/* Necronomicon mechanics — no changes to any existing Grimoire. */
+function mdNecroSouls(n){if(!state)return 0;state.mdNecroSouls=Math.max(0,Math.min(6,(state.mdNecroSouls||0)+(Number(n)||0)));return state.mdNecroSouls;}
+function mdNecroConsume(n){if(!state)return 0;const used=Math.min(state.mdNecroSouls||0,Math.max(0,n|0));state.mdNecroSouls-=used;return used;}
+function mdNecroThralls(){return Array.isArray(state?.mdNecroThralls)?state.mdNecroThralls:[];}
+function mdNecroSummon(n=1){if(!state)return 0;state.mdNecroThralls=mdNecroThralls();let added=0;while(added<n&&state.mdNecroThralls.length<3){state.mdNecroThralls.push(2);added++;}return added;}
+function mdNecroSacrifice(){if(!state||!mdNecroThralls().length)return false;state.mdNecroThralls.shift();mdNecroLostThrall();return true;}
+function mdNecroLostThrall(){if(state?.mdNecroCovenant){mdNecroSouls(1);block(3);} }
+function mdNecroEndTurn(){if(!state||!mdNecroThralls().length||state.encounterClosed)return false;
+ const left=[];for(const lifespan of mdNecroThralls()){if(state.enemyHP>0)attack(3);if(lifespan>1)left.push(lifespan-1);else mdNecroLostThrall();}
+ state.mdNecroThralls=left;
+ return state.enemyHP<=0&&resolveEnemyDefeat('Thralls');}
+
+Object.assign(CARDS,{necro_grave_touch: {...C("Grave Touch",1,"Attack","Deal 7 damage. Gain 1 Soul.","necro_grave_touch",()=>{attack(7);mdNecroSouls(1)},"necro"),rarity:"Common"},necro_bone_ward: {...C("Bone Ward",1,"Skill","Gain 9 Block and 1 Soul.","necro_bone_ward",()=>{block(9);mdNecroSouls(1)},"necro"),rarity:"Common"},necro_crypt_whisper: {...C("Crypt Whisper",0,"Skill","Gain 1 Soul. Draw 1 card.","necro_crypt_whisper",()=>{mdNecroSouls(1);draw(1)},"necro"),rarity:"Common"},necro_raise_thrall: {...C("Raise Thrall",1,"Skill","Spend 2 Souls to summon a Thrall.","necro_raise_thrall",()=>{if((state.mdNecroSouls||0)>=2){mdNecroConsume(2);mdNecroSummon(1);}else log("Raise Thrall needs 2 Souls.")},"necro"),rarity:"Common"},necro_grave_stitch: {...C("Grave Stitch",1,"Skill","Heal 4 HP, plus 2 per active Thrall (max 8).","necro_grave_stitch",()=>{heal(Math.min(8,4+2*mdNecroThralls().length))},"necro"),rarity:"Common"},necro_death_knell: {...C("Death Knell",1,"Attack","Deal 9 damage, plus 3 per active Thrall.","necro_death_knell",()=>{attack(9+3*mdNecroThralls().length)},"necro"),rarity:"Common"},necro_last_rites: {...C("Last Rites",1,"Attack","Sacrifice a Thrall to deal 10 damage and gain 8 Block. Without one, deal 6 damage.","necro_last_rites",()=>{if(mdNecroSacrifice()){attack(10);block(8);}else attack(6)},"necro"),rarity:"Common"},necro_requiem: {...C("Requiem",2,"Attack","Consume up to 4 Souls. Deal 6 damage per Soul consumed.","necro_requiem",()=>{{const used=mdNecroConsume(4);if(used)attack(6*used);else log("Requiem requires Souls.")}},"necro"),rarity:"Common"}});
 function artSvg(kind){
  const motifs={
  poison:'<path d="M70 16 Q112 37 87 76 Q65 103 40 77 Q20 50 70 16Z" fill="#65c55c" stroke="#d6ff96" stroke-width="4"/><path d="M45 52 Q78 26 90 59 Q80 86 57 77Z" fill="#172b1d"/>',
@@ -3998,7 +4022,7 @@ function mdGrimoireIcon(id){
 function setupDeckPicker(){
  const box=document.getElementById('deckOptions');if(!box)return;
  box.replaceChildren();
- Object.entries(DECKS).forEach(([id,d])=>{
+ Object.entries(DECKS).filter(([id])=>id!=='melee').forEach(([id,d])=>{
   const b=document.createElement('button');b.type='button';b.className='deck-option md-grimoire-choice'+(id===chosenDeck?' selected':'');
   b.setAttribute('aria-pressed',String(id===chosenDeck));
   b.innerHTML=mdGrimoireIcon(id);
@@ -4033,7 +4057,7 @@ function removeCustomDeck(id){
  if(chosenDeck===id)chosenDeck='poison';loadCustomDecks();setupDeckPicker();
 }
 window.MoonDeckEditor={
- grimoires:()=>Object.fromEntries(Object.entries(DECKS).filter(([id])=>!id.startsWith('custom_')).map(([id,d])=>[id,{title:d.title,icon:d.icon,cardIds:[...new Set(d.cards)]}])),
+ grimoires:()=>Object.fromEntries(Object.entries(DECKS).filter(([id])=>id!=='melee'&&!id.startsWith('custom_')).map(([id,d])=>[id,{title:d.title,icon:d.icon,cardIds:[...new Set(d.cards)]}])),
  cards:()=>Object.fromEntries(Object.entries(CARDS).filter(([id,c])=>!c.discoveryOnly).map(([id,c])=>[id,{name:c.name,cost:c.cost,type:c.type,desc:cardText(id,c),art:c.art}])) ,
  saved:()=>loadCustomDecks(),
  save:saveCustomDeck,remove:removeCustomDeck,
@@ -4608,8 +4632,21 @@ if(window.MDExpansionArtwork){for(const [added,existing] of Object.entries({
  exp_aoe_crescent_sweep:'exp_crescent_strike',
  exp_aoe_moonfall_arrows:'exp_double_shot'
 })){if(window.MDExpansionArtwork[existing])window.MDExpansionArtwork[added]=window.MDExpansionArtwork[existing];}}
+EXPANSION_CARDS["necro_soul_needle"]={name:"Soul Needle",cost:0,type:"Attack",desc:"Deal 3 damage. Gain 1 Soul.",art:"necro_soul_needle",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{attack(3);mdNecroSouls(1)}};
+EXPANSION_CARDS["necro_grave_tax"]={name:"Grave Tax",cost:1,type:"Attack",desc:"Deal 6 damage. Gain 2 Souls if target has Block.",art:"necro_grave_tax",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{{const hadBlock=state.enemyBlock>0;attack(6);if(hadBlock)mdNecroSouls(2);}}};
+EXPANSION_CARDS["necro_ossuary"]={name:"Ossuary",cost:1,type:"Skill",desc:"Gain 12 Block, plus 3 if you have at least 2 Souls.",art:"necro_ossuary",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{block(12+((state.mdNecroSouls||0)>=2?3:0))}};
+EXPANSION_CARDS["necro_funeral_bell"]={name:"Funeral Bell",cost:1,type:"Skill",desc:"Gain 2 Souls. Draw 1 card.",art:"necro_funeral_bell",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{mdNecroSouls(2);draw(1)}};
+EXPANSION_CARDS["necro_wraith_bite"]={name:"Wraith Bite",cost:1,type:"Attack",desc:"Deal 8 damage. Heal 3 HP if you have at least 2 Thralls.",art:"necro_wraith_bite",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{attack(8);if(mdNecroThralls().length>=2)heal(3)}};
+EXPANSION_CARDS["necro_grave_pact"]={name:"Grave Pact",cost:1,type:"Skill",desc:"Sacrifice a Thrall. Gain 2 Souls and 1 Mana.",art:"necro_grave_pact",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{if(mdNecroSacrifice()){mdNecroSouls(2);state.energy++;}else log("No Thrall to sacrifice.")}};
+EXPANSION_CARDS["necro_bone_barrage"]={name:"Bone Barrage",cost:2,type:"Attack",desc:"Deal 8 damage plus 6 per active Thrall. Thralls remain alive.",art:"necro_bone_barrage",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{attack(8+6*mdNecroThralls().length)}};
+EXPANSION_CARDS["necro_epitaph"]={name:"Epitaph",cost:1,type:"Skill",desc:"Apply 1 Weak to enemy. Gain 1 Soul.",art:"necro_epitaph",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{weakEnemy(1);mdNecroSouls(1)}};
+EXPANSION_CARDS["necro_soul_harvest"]={name:"Soul Harvest",cost:1,type:"Attack",desc:"Deal 10 damage, gain 1 Soul. If this kills an enemy, gain 2 additional Souls (subject to cap).",art:"necro_soul_harvest",grimoire:"necro",rarity:"Rare",discoveryOnly:true,play:()=>{{attack(10);mdNecroSouls(1);if(state.enemyHP<=0)mdNecroSouls(2);}}};
+EXPANSION_CARDS["necro_march_of_the_dead"]={name:"March of the Dead",cost:2,type:"Skill",desc:"Summon 2 Thralls without spending Souls. If 3 Thralls already active, gain 12 Block instead.",art:"necro_march_of_the_dead",grimoire:"necro",rarity:"Rare",discoveryOnly:true,play:()=>{if(mdNecroThralls().length>=3)block(12);else mdNecroSummon(2)}};
+EXPANSION_CARDS["necro_necromancer_s_covenant"]={name:"Necromancer's Covenant",cost:3,type:"Power",desc:"Once per encounter. When a Thrall expires or is sacrificed, gain 1 Soul and 3 Block.",art:"necro_necromancer_s_covenant",grimoire:"necro",rarity:"Legendary",discoveryOnly:true,play:()=>{state.mdNecroCovenant=true}};
+EXPANSION_CARDS["necro_necronomicon_the_final_chapter"]={name:"Necronomicon: The Final Chapter",cost:3,type:"Attack",desc:"Once per encounter. Consume all Souls, sacrifice all Thralls, deal 7 damage per Soul plus 12 per Thrall, ignoring Block. Exhaust.",art:"necro_necronomicon_the_final_chapter",grimoire:"necro",rarity:"Legendary",discoveryOnly:true,play:()=>{{const souls=mdNecroConsume(6);const thralls=mdNecroThralls().length;state.mdNecroThralls=[];for(let i=0;i<thralls;i++)mdNecroLostThrall();const damage=7*souls+12*thralls;if(damage)attack(damage,true);else log("The Necronomicon lies dormant.");}}};
 Object.assign(CARDS, EXPANSION_CARDS);
-window.MD72SpellIndex=Object.freeze(Object.keys(EXPANSION_CARDS));
+Object.assign(window.MDExpansionArtwork,{"necro_grave_touch":"assets/media/necro_grave_touch.png","necro_bone_ward":"assets/media/necro_bone_ward.png","necro_crypt_whisper":"assets/media/necro_crypt_whisper.png","necro_raise_thrall":"assets/media/necro_raise_thrall.png","necro_grave_stitch":"assets/media/necro_grave_stitch.png","necro_death_knell":"assets/media/necro_death_knell.png","necro_last_rites":"assets/media/necro_last_rites.png","necro_requiem":"assets/media/necro_requiem.png","necro_soul_needle":"assets/media/necro_soul_needle.png","necro_grave_tax":"assets/media/necro_grave_tax.png","necro_ossuary":"assets/media/necro_ossuary.png","necro_funeral_bell":"assets/media/necro_funeral_bell.png","necro_wraith_bite":"assets/media/necro_wraith_bite.png","necro_grave_pact":"assets/media/necro_grave_pact.png","necro_bone_barrage":"assets/media/necro_bone_barrage.png","necro_epitaph":"assets/media/necro_epitaph.png","necro_soul_harvest":"assets/media/necro_soul_harvest.png","necro_march_of_the_dead":"assets/media/necro_march_of_the_dead.png","necro_necromancer_s_covenant":"assets/media/necro_necromancer_s_covenant.png","necro_necronomicon_the_final_chapter":"assets/media/necro_necronomicon_the_final_chapter.png"});
+window.MD72SpellIndex=Object.freeze(Object.keys(EXPANSION_CARDS).filter(id=>EXPANSION_CARDS[id].grimoire!=='melee'));
 
 const CHAOS_FRAME='64c7d3c0fe29441f9b728a69.webp';
 const CHAOS_SPELL_ART={"chaosbolt": "5b86f9405c0bdcffb2aed855.webp", "wildspark": "de2d6dbc2b296b82db7a1638.webp", "fracture": "630480ccd7a5478e5b2dfbd1.webp", "entropy": "2d96a516866f5510e134335a.webp", "chaosward": "0f3621b72613e3962c87441c.webp", "fateheal": "9fa69112528b49b140d3b1f9.webp", "voidrift": "a8d63e0cbebdc1aa785b737b.webp", "roulette": "168b4fa452d28d1bbb895905.webp"};
@@ -4684,6 +4721,7 @@ const CARD_VISUAL_THEMES = {
   water: {frame: TIDAL_FRAME, frameClass: 'tidal-card'},
   beast: {frame: BEAST_FRAME, frameClass: 'beast-card'},
   melee: {frame: BLADE_FRAME, frameClass: 'blade-card'},
+  necro: {frame: 'assets/media/md-necro-frame-common.png', frameClass: 'necro-card'},
   ranger: {frame: RANGER_FRAME, frameClass: 'ranger-card'},
   lunar: {frame: CHAOS_FRAME, frameClass: 'lunar-card'}
 };
@@ -4849,7 +4887,7 @@ function mdUpdateChefTurnCounter(){
  const pips=panel.querySelectorAll('#mdChefTurnPips i');
  pips.forEach((pip,index)=>pip.classList.toggle('used',index<turn));
 }
-function render(){if(!state)return;mdSuuSplitCheck();mdUpdateChefTurnCounter();lunarDisplay();$('topHP').textContent=state.hp+'/'+state.maxHP;$('playerHP').textContent=state.hp+'/'+state.maxHP;$('enemyHP').textContent=isWolfPack()?(state.wolves.filter(h=>h>0).length+' REMAIN'):state.enemyHP+'/'+state.enemyMax;$('playerFill').style.width=100*state.hp/state.maxHP+'%';$('enemyFill').style.width=100*state.enemyHP/state.enemyMax+'%';const sharedEnemyBar=$('enemyFill').closest('.hpbar')||$('enemyFill').parentElement.parentElement;sharedEnemyBar.classList.toggle('hide-pack-health',isWolfPack());$('enemyHP').classList.toggle('hide-pack-health',isWolfPack());mdSuuCharmStatusUpdate();
+function render(){if(!state)return;window.MDMegaDefeat?.track(state);window.MDNecroHUD?.refresh?.();mdSuuSplitCheck();mdUpdateChefTurnCounter();lunarDisplay();$('topHP').textContent=state.hp+'/'+state.maxHP;$('playerHP').textContent=state.hp+'/'+state.maxHP;$('enemyHP').textContent=isWolfPack()?(state.wolves.filter(h=>h>0).length+' REMAIN'):state.enemyHP+'/'+state.enemyMax;$('playerFill').style.width=100*state.hp/state.maxHP+'%';$('enemyFill').style.width=100*state.enemyHP/state.enemyMax+'%';const sharedEnemyBar=$('enemyFill').closest('.hpbar')||$('enemyFill').parentElement.parentElement;sharedEnemyBar.classList.toggle('hide-pack-health',isWolfPack());$('enemyHP').classList.toggle('hide-pack-health',isWolfPack());mdSuuCharmStatusUpdate();
  let mdReflection=document.getElementById('md-mirror-reflection');
  if(state.enemyType==='mirielle'&&state.mdMirrorHP>0){
   if(!state.mdMirrorSummoned)state.mdMirrorSummoned=true;
@@ -4877,8 +4915,8 @@ function render(){if(!state)return;mdSuuSplitCheck();mdUpdateChefTurnCounter();l
   newBossStatus.dataset.boss=state.enemyType;
   if(state.enemyType==='malthorne'){
    const hunt=state.mdBloodHunt||0;
-   newBossStatus.innerHTML='<div class="mbs-kicker">EMERALD HELLFANG</div><div class="mbs-title">Blood Hunt</div><div class="mbs-value">'+hunt+' / 3</div><div class="mbs-sub">3+ Attack cards in a turn: +1 Hunt<br>At 3: Next attack +8 damage/hit</div>';
-   newBossStatus.setAttribute('aria-label','Blood Hunt '+hunt+' of 3. Three or more Attack cards in one turn adds one. At three, his next damaging attack gains eight damage per hit.');
+   newBossStatus.innerHTML='<div class="mbs-kicker">EMERALD HELLFANG</div><div class="mbs-title">Blood Hunt</div><div class="mbs-value">'+hunt+' / 3</div><div class="mbs-sub">Play an Attack on a turn: +1 Hunt<br>At 3: Next attack +8 damage/hit</div>';
+   newBossStatus.setAttribute('aria-label','Blood Hunt '+hunt+' of 3. One Attack card played in a turn adds one. At three, his next damaging attack gains eight damage per hit.');
   }else if(state.enemyType==='celestine'){
    const marks=state.mdJudgmentMarks||0;
    newBossStatus.innerHTML='<div class="mbs-kicker">BROKEN SERAPH</div><div class="mbs-title">Judgment</div><div class="mbs-value">'+marks+' / 3</div><div class="mbs-sub">2+ Mana card = +1 Mark<br>At 3: +8 <b>PER HIT</b> next attack</div>';
@@ -4954,20 +4992,16 @@ state.wolves.forEach((hp,i)=>{
 }else if(mdIsTy()||isHungryChef()||isSeraphine()||state.enemyType==='aspenor'||isKitsune()||isWeepingPetal()||isEclipseMoth()||['celestine','nyxara','mirielle','malthorne'].includes(state.enemyType)){
  const kind=mdIsTy()?'ty':['celestine','nyxara','mirielle','malthorne'].includes(state.enemyType)?state.enemyType:isHungryChef()?'chef':state.enemyType==='aspenor'?'aspenor':isSeraphine()?'seraphine':isEclipseMoth()?'moth':isWeepingPetal()?'weeping':'kitsune';
  if(enemyPortrait.dataset.monster!==kind||kind==='malthorne'&&enemyPortrait.dataset.malthornePhase!==String(state.bossPhase)){enemyPortrait.dataset.malthornePhase=kind==='malthorne'?String(state.bossPhase):'';enemyPortrait.dataset.originalSrc=enemyPortrait.dataset.originalSrc||enemyPortrait.src;enemyPortrait.src=kind==='ty'?'assets/media/ty-paper-bag.png':kind==='malthorne'?window.MDMalthorneArt[state.bossPhase-1]:window.MDNewMiniBossArt?.[kind]|| (isHungryChef()?window.MDChefAssets.chef:kind==='aspenor'?window.MDAspenorArt:isSeraphine()?SERAPHINE_ART:isEclipseMoth()?ECLIPSE_MOTH_ART:isWeepingPetal()?WEEPING_PETAL_ART:KITSUNE_ART);enemyPortrait.dataset.monster=kind;enemyPortrait.alt=kind==='malthorne'?'Malthorne, Emerald Hellfang · '+['The Hunter','The Ravager','The Apex Devil'][state.bossPhase-1]:window.MDNewMiniBossArt?.[kind] ? ({celestine:'Celestine, the Broken Seraph',nyxara:'Nyxara, the Velvet Widow',mirielle:'Mirielle, the Shattered Ballerina'}[kind]):isHungryChef()?'Hungry Chef, holding his empty pockets':isSeraphine()?'Lady Seraphine, the Blood Countess':isEclipseMoth()?'Eclipse Moth, terrifying lunar creature':isWeepingPetal()?'Weeping Petal, ghostly cherry blossom spirit':'Amethyst Kitsune, nine-tailed fox spirit';}
- }else if(enemyPortrait.dataset.monster==='ty'||enemyPortrait.dataset.monster==='chef'||enemyPortrait.dataset.monster==='kitsune'||enemyPortrait.dataset.monster==='weeping'||enemyPortrait.dataset.monster==='moth'||enemyPortrait.dataset.monster==='seraphine'||enemyPortrait.dataset.monster==='aspenor'||['celestine','nyxara','mirielle','malthorne'].includes(enemyPortrait.dataset.monster)){enemyPortrait.src=enemyPortrait.dataset.originalSrc;enemyPortrait.dataset.monster='archmage';enemyPortrait.alt='Shadow Archmage';} window.MDFinalBossVisuals?.sync(); const oldPackStatus=$('wolfPackStatus');if(oldPackStatus)oldPackStatus.remove();if(isWolfPack()){const status=document.createElement('span');status.id='wolfPackStatus';status.className='status-chip';status.textContent=(state.packKind&&MD_PACKS[state.packKind]?'✦ '+mdPackName()+' · ':'🐺 ')+state.wolves.filter(h=>h>0).length+(state.packKind?' remaining':' wolves')+(state.bleedTurns?' · 🩸 Bleed '+state.bleedTurns+' turns':'')+(state.bindTurns?' · ⛓ Bind':'');$('statusRow').appendChild(status)}$('endTurn').disabled=busy;$('endTurn').textContent='☾ End Turn';$('statusRow').innerHTML=(isWeepingPetal()&&state.playerVulnerableTurns?'<span class="status-chip">🌸 Vulnerable '+state.playerVulnerableTurns+' turns</span>':'')+(isKitsune()&&state.enemyDodge?'<span class="status-chip">✦ Kitsune Dodge · 1 attack</span>':'')+(state.enemyWeak?'<span class="status-chip">✦ Enemy Weak '+state.enemyWeak+' · ×'+(1+.4*state.enemyWeak).toFixed(1)+'</span>':'')+(state.playerWeak?'<span class="status-chip">✦ Your Weak '+state.playerWeak+' · ×'+(1+.4*state.playerWeak).toFixed(1)+'</span>':'')+(state.mdBurn>0?'<span class="status-chip md-aspenor-burn" title="Burn deals damage at the start of each turn (maximum 8), then loses 2 stacks.">🔥 BURN '+state.mdBurn+'</span>':'')+(state.mdManaDevour>0?'<span class="status-chip">🐉 Mana Devoured · −1 next turn</span>':'')+(chosenDeck==='melee'?'<span class="status-chip" title="Quick Cut builds Combo. Each stack adds 2 to later Quick Cuts; Heavy Blade uses all stacks for +4 each. Resets next turn.">⚔ Combo '+state.combo+' · Heavy Blade bonus +'+(state.combo*4)+'</span>':'');let hand=$('hand');hand.replaceChildren();state.hand.forEach((id,i)=>{let c=CARDS[id],b=document.createElement('div');b.className='card';const webLocked=state.enemyType==='nyxara'&&state.mdWebLockedTurn===state.turn&&state.mdWebLockedIndex===i;b.classList.toggle('md-hand-web-locked',webLocked);b.setAttribute('role','button');b.tabIndex=webLocked?-1:0;b.setAttribute('aria-disabled',String(webLocked||busy||mdCurrentCardCost(c)>state.energy||(String(c.rarity||'').toLowerCase()==='legendary'&&(state.mdLegendaryUsed||[]).includes(id))));b.classList.remove('discard-choice');b.title=c.name+'\n'+cardText(id,c)+'\n\n'+cardRules(id,c)+(webLocked?'\n\nWEB LOCKED: Cannot be played this turn.':'');renderCardFace(b,id,c);if(webLocked){const silkWeb=document.createElement('img');silkWeb.className='md-silk-snare-web';silkWeb.src=window.MD_SILK_SNARE_CARD_OVERLAY;silkWeb.alt='';silkWeb.setAttribute('aria-hidden','true');silkWeb.draggable=false;b.appendChild(silkWeb);const silkTag=document.createElement('span');silkTag.className='md-web-locked-tag';silkTag.textContent='WEB LOCKED';b.appendChild(silkTag);}const currentManaCost=mdCurrentCardCost(c);if(currentManaCost!==c.cost){const adjusted=document.createElement('span');adjusted.className='md-modified-cost';adjusted.textContent=String(currentManaCost);adjusted.title='Modified Mana cost: '+currentManaCost+' (printed '+c.cost+')';adjusted.setAttribute('aria-label',adjusted.title);b.appendChild(adjusted);}b.addEventListener('click',()=>play(i));b.addEventListener('keydown',e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();play(i)}});const inspect=document.createElement('button');inspect.type='button';inspect.className='inspect-trigger';inspect.textContent='ⓘ';inspect.title='Inspect '+c.name;inspect.setAttribute('aria-label','Inspect '+c.name+' — read card effects and rules');inspect.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();openInspect(id)});b.appendChild(inspect);hand.appendChild(b)})}
+ }else if(enemyPortrait.dataset.monster==='ty'||enemyPortrait.dataset.monster==='chef'||enemyPortrait.dataset.monster==='kitsune'||enemyPortrait.dataset.monster==='weeping'||enemyPortrait.dataset.monster==='moth'||enemyPortrait.dataset.monster==='seraphine'||enemyPortrait.dataset.monster==='aspenor'||['celestine','nyxara','mirielle','malthorne'].includes(enemyPortrait.dataset.monster)){enemyPortrait.src=enemyPortrait.dataset.originalSrc;enemyPortrait.dataset.monster='archmage';enemyPortrait.alt='Shadow Archmage';} window.MDFinalBossVisuals?.sync(); const oldPackStatus=$('wolfPackStatus');if(oldPackStatus)oldPackStatus.remove();if(isWolfPack()){const status=document.createElement('span');status.id='wolfPackStatus';status.className='status-chip';status.textContent=(state.packKind&&MD_PACKS[state.packKind]?'✦ '+mdPackName()+' · ':'🐺 ')+state.wolves.filter(h=>h>0).length+(state.packKind?' remaining':' wolves')+(state.bleedTurns?' · 🩸 Bleed '+state.bleedTurns+' turns':'')+(state.bindTurns?' · ⛓ Bind':'');$('statusRow').appendChild(status)}$('endTurn').disabled=busy;$('endTurn').textContent='☾ End Turn';$('statusRow').innerHTML=(isWeepingPetal()&&state.playerVulnerableTurns?'<span class="status-chip">🌸 Vulnerable '+state.playerVulnerableTurns+' turns</span>':'')+(isKitsune()&&state.enemyDodge?'<span class="status-chip">✦ Kitsune Dodge · 1 attack</span>':'')+(state.enemyWeak?'<span class="status-chip">✦ Enemy Weak '+state.enemyWeak+' · ×'+(1+.4*state.enemyWeak).toFixed(1)+'</span>':'')+(state.playerWeak?'<span class="status-chip">✦ Your Weak '+state.playerWeak+' · ×'+(1+.4*state.playerWeak).toFixed(1)+'</span>':'')+(state.mdBurn>0?'<span class="status-chip md-aspenor-burn" title="Burn deals damage at the start of each turn (maximum 8), then loses 2 stacks.">🔥 BURN '+state.mdBurn+'</span>':'')+(state.mdManaDevour>0?'<span class="status-chip">🐉 Mana Devoured · −1 next turn</span>':'')+(chosenDeck==='melee'?'<span class="status-chip" title="Quick Cut builds Combo. Each stack adds 2 to later Quick Cuts; Heavy Blade uses all stacks for +4 each. Resets next turn.">⚔ Combo '+state.combo+' · Heavy Blade bonus +'+(state.combo*4)+'</span>':'');let hand=$('hand');hand.replaceChildren();state.hand.forEach((id,i)=>{let c=CARDS[id],b=document.createElement('div');b.className='card';const webLocked=state.enemyType==='nyxara'&&state.mdWebLockedTurn===state.turn&&state.mdWebLockedIndex===i;b.classList.toggle('md-hand-web-locked',webLocked);b.setAttribute('role','button');b.tabIndex=webLocked?-1:0;b.setAttribute('aria-disabled',String(webLocked||busy||mdCurrentCardCost(c)>state.energy||(String(c.rarity||'').toLowerCase()==='legendary'&&(state.mdLegendaryUsed||[]).includes(id))));b.classList.remove('discard-choice');b.title=c.name+'\n'+cardText(id,c)+'\n\n'+cardRules(id,c)+(webLocked?'\n\nWEB LOCKED: Cannot be played this turn.':'');renderCardFace(b,id,c);if(webLocked){const silkWeb=document.createElement('img');silkWeb.className='md-silk-snare-web';silkWeb.src=window.MD_SILK_SNARE_CARD_OVERLAY;silkWeb.alt='';silkWeb.setAttribute('aria-hidden','true');silkWeb.draggable=false;b.appendChild(silkWeb);const silkTag=document.createElement('span');silkTag.className='md-web-locked-tag';silkTag.textContent='WEB LOCKED';b.appendChild(silkTag);}const currentManaCost=mdCurrentCardCost(c);const manaGem=b.querySelector('.chaos-cost');if(manaGem){manaGem.textContent=String(currentManaCost);if(currentManaCost!==c.cost){manaGem.classList.add('md-taxed-mana');manaGem.title='Modified cost: '+currentManaCost+' Mana (base '+c.cost+')';}}b.addEventListener('click',()=>play(i));b.addEventListener('keydown',e=>{if(e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();play(i)}});const inspect=document.createElement('button');inspect.type='button';inspect.className='inspect-trigger';inspect.textContent='ⓘ';inspect.title='Inspect '+c.name;inspect.setAttribute('aria-label','Inspect '+c.name+' — read card effects and rules');inspect.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();openInspect(id)});b.appendChild(inspect);hand.appendChild(b)})}
 document.addEventListener('DOMContentLoaded',()=>{for(const [id,t] of [['surgeRupture','rupture'],['surgeDistortion','distortion'],['surgeCollapse','collapse']])document.getElementById(id)?.addEventListener('click',()=>surgeAction(t))});
 function surgeAction(type){if(busy||!state||state.instability<5||!hasChaosMechanic())return;state.instability=0;if(type==='rupture')state.surgeBonus=6;else if(type==='distortion'){draw(1);state.energy++}else block(8);render();window.MDAutosave?.checkpoint('chaos-surge')}
 function play(i){if(state?.enemyType==='nyxara'&&state.mdWebLockedIndex===i&&state.mdWebLockedTurn===state.turn){log('🕸 This card is trapped in Nyxara’s web until next turn.');return;}if(busy||!state||state.hp<=0||(state.enemyHP<=0&&!(state.enemyType==='mirielle'&&(!state.mdMirrorSummoned||state.mdMirrorHP>0))))return;let id=state.hand[i],c=CARDS[id];if(!c)return;
  const mdEffectiveCost=mdCurrentCardCost(c);
  if(mdEffectiveCost>state.energy){log('✧ This card costs '+mdEffectiveCost+' Mana due to enemy magic.');return;}
-if(id==='exp_noxious_covenant'&&state.mdNoxiousUsed){log('Noxious Covenant may only be used once per encounter.');return;}if(String(c.rarity||'').toLowerCase()==='legendary'&&(state.mdLegendaryUsed||[]).includes(id)){log('This Legendary spell has already been used in this encounter.');return;}if(mdSuuAttackLocked()&&c.type==='Attack'){log('💗 IT’S TRUE LOVE! You cannot attack '+MD_SUU_NAMES[state.wolfTarget]+' this turn. Select another girl.');return;}const castFx=window.MDArcaneShatter?.capture(i,id);state.energy-=mdEffectiveCost;
- if(state.mdNextCardTax>0)state.mdNextCardTax=0;
+if(id==='exp_noxious_covenant'&&state.mdNoxiousUsed){log('Noxious Covenant may only be used once per encounter.');return;}if(String(c.rarity||'').toLowerCase()==='legendary'&&(state.mdLegendaryUsed||[]).includes(id)){log('This Legendary spell has already been used in this encounter.');return;}if(mdSuuAttackLocked()&&c.type==='Attack'){log('💗 IT’S TRUE LOVE! You cannot attack '+MD_SUU_NAMES[state.wolfTarget]+' this turn. Select another girl.');return;}const castFx=window.MDArcaneShatter?.capture(i,id);state.energy-=mdEffectiveCost;  if(state.mdSoulbound>0)state.mdSoulbound--;  if(state.mdNextCardTax>0)state.mdNextCardTax=0;
  if(c.type==='Skill'&&state.mdNextSkillTax>0)state.mdNextSkillTax=0;
  if(state.mdWeb>0)state.mdWeb--;
- if(state.enemyType==='malthorne'&&c.type==='Attack'&&state.mdBloodHuntTurn!==state.turn){
-  state.mdAttacksPlayed=(state.mdAttacksPlayed||0)+1;
-  if(state.mdAttacksPlayed>=3){state.mdBloodHuntTurn=state.turn;state.mdBloodHunt=Math.min(3,(state.mdBloodHunt||0)+1);if(state.mdBloodHunt===3)log('⚔ BLOOD HUNT CHARGED · +8 damage PER HIT on the next damaging move.');}
- }
+ if(state.enemyType==='malthorne'&&c.type==='Attack'&&state.mdBloodHuntTurn!==state.turn){state.mdBloodHuntTurn=state.turn;state.mdBloodHunt=Math.min(3,(state.mdBloodHunt||0)+1);if(state.mdBloodHunt===3)log('⚔ BLOOD HUNT CHARGED · +8 damage per hit on the next damaging move.');}
  if(state.enemyType==='celestine'&&mdEffectiveCost>=2){
   const beforeMarks=state.mdJudgmentMarks||0;
   state.mdJudgmentMarks=Math.min(3,beforeMarks+1);
@@ -5002,7 +5036,7 @@ if(state.enemyType==='mirielle'&&state.mdMirrorTarget&&state.mdMirrorHP>0){
  }
 }else resolveCardCast(id);
 render();window.MDArcaneShatter?.commit(castFx);if(!resolveEnemyDefeat('Your spell')&&state.hp<=0)finish(false);window.MDAutosave?.checkpoint('play-card')}
-function finish(win){busy=true;render();const battle=state,encounter=state.encounterId;state.resultPending=true;setTimeout(()=>{if(state!==battle||state.encounterId!==encounter||!state.resultPending)return;$('resultTitle').textContent=win?'✦ VICTORY ✦':'☾ DEFEAT ☽';$('resultText').textContent=win?(state.enemyType==='archmage'?'The Shadow Archmage has fallen. The moonlit ruins are yours.':'Your enemy has fallen. The lunar path awaits.'):'The darkness overcame your spellcaster. Try another combination of cards.';$('resultOverlay').classList.remove('hidden')},700)}
+function finish(win){busy=true;render();if(!win&&!document.body.classList.contains('md-act2-combat')&&window.MDMegaDefeat?.show({floor:'Act '+(typeof mdAct==='number'?mdAct:1)+' · '+(typeof current==='string'&&current?parseInt(current.split('-')[0],10)+1:1)}))return;const battle=state,encounter=state.encounterId;state.resultPending=true;setTimeout(()=>{if(state!==battle||state.encounterId!==encounter||!state.resultPending)return;$('resultTitle').textContent=win?'✦ VICTORY ✦':'☾ DEFEAT ☽';$('resultText').textContent=win?(state.enemyType==='archmage'?'The Shadow Archmage has fallen. The moonlit ruins are yours.':'Your enemy has fallen. The lunar path awaits.'):'The darkness overcame your spellcaster. Try another combination of cards.';$('resultOverlay').classList.remove('hidden')},700)}
 // Base enemy mechanics. The hard RNG controller commits the visible action once per player turn.
 const KITSUNE_ART='4cf40d9a6b7bb08a981bbedd.webp';
 const WEEPING_PETAL_ART='c0701cff4fbb677c0f24646d.webp';
@@ -5066,7 +5100,7 @@ function bossPhaseName(){return state.bossPhase===1?'PHASE I · CHALLENGER':stat
 function bossPhaseUpdate(){if(mdA2Identity())return mdA2UpdatePhase();if(mdIsTy()){if(!state.mdTyPhillySaid&&state.enemyHP<=state.enemyMax*.80&&state.enemyHP>0){state.mdTyPhillySaid=true;mdTySpeech('Hold on... I just remembered a spot in Philly. Gimme a minute.');}return;}if(state?.enemyType==='malthorne'){mdMalthornePhaseUpdate();return;}if(['celestine','nyxara','mirielle'].includes(state?.enemyType))return;if(isSeraphine()||isEclipseMoth()||isWeepingPetal()||isWolfPack())return;
  if(state.enemyType&&state.enemyType!=='archmage')return;
  const next=state.enemyHP<=state.enemyMax*.35?3:state.enemyHP<=state.enemyMax*.70?2:1;
- if(next>state.bossPhase){state.bossPhase=next;state.bossAction=(state.mdCommittedIntentTurn===state.turn&&state.mdCommittedIntent)?-1:0;state.bossCharge=0;window.MDFinalBossVisuals?.sync();
+ if(next>state.bossPhase){state.bossPhase=next;state.mdPhaseRecoveryPending=state.turn;state.bossAction=(state.mdCommittedIntentTurn===state.turn&&state.mdCommittedIntent)?-1:0;state.bossCharge=0;window.MDFinalBossVisuals?.sync();
  log(next===2?'⚡ The Archmage awakens! Double strikes begin.':'☾ FINAL STAND! The Archmage prepares Eclipse!');
  const i=$('intent');i.classList.remove('boss-phase-flash');void i.offsetWidth;i.classList.add('boss-phase-flash');}
 }
@@ -5496,7 +5530,7 @@ function mdCounterChangePulse(panel,snapshot){
 function mdCurrentCardCost(card){
  if(!card)return 0;
  if(!state)return card.cost;
- return Math.max(0,card.cost+(state.mdNextCardTax||0)+(card.type==='Skill'?(state.mdNextSkillTax||0):0)+(state.mdWeb>0?1:0));
+ return Math.max(0,card.cost+(state.mdNextCardTax||0)+(card.type==='Skill'?(state.mdNextSkillTax||0):0)+(state.mdWeb>0?1:0)+(state.mdSoulbound>0?1:0));
 }
 function mdNewBossTurn(a){
  const s=state,k=s.enemyType;
@@ -5604,7 +5638,7 @@ function mdA2AttackTurn(a){const before=state.hp;const raw=Math.max(0,a.d+(state
 }
 function mdA2UpdatePhase(){if(!mdA2Identity())return;const id=state.enemyType;const h=state.enemyHP/state.enemyMax;
  const next=!MD_A2_BOSS[id].phase.length?1:id==='regulator'||id==='revenant'?h<=.35?3:h<= (id==='regulator'?.66:.70)?2:1:h<=.50?2:1;
- if(next>state.mdA2Phase){state.mdA2Phase=next;state.bossAction=(state.mdCommittedIntentTurn===state.turn&&state.mdCommittedIntent)?-1:0;log(MD_A2_BOSS[id].name+' · PHASE '+next+'!');}
+ if(next>state.mdA2Phase){state.mdA2Phase=next;state.mdPhaseRecoveryPending=state.turn;state.bossAction=(state.mdCommittedIntentTurn===state.turn&&state.mdCommittedIntent)?-1:0;log(MD_A2_BOSS[id].name+' · PHASE '+next+'!');}
 }
 function mdA2Counter(){if(!mdA2Identity()){$('md-a2-counter')?.remove();return;}let el=$('md-a2-counter');if(!el){el=document.createElement('div');el.id='md-a2-counter';el.setAttribute('role','status');$('arena').appendChild(el);}
  const kind=state.enemyType,info=MD_A2_BOSS[kind];let explain='Phase '+(state.mdA2Phase||1)+' · '+state.enemyHP+'/'+state.enemyMax+' HP';
@@ -5629,12 +5663,11 @@ function bossIntent(){if(mdA2Identity())return mdA2Intent();if(mdIsTy())return m
 const mdUncommittedBossIntent=bossIntent;
 bossIntent=function mdCommittedBossIntent(){
  if(!state || state.encounterClosed)return mdUncommittedBossIntent();
- if(state.mdCommittedIntentTurn===state.turn && state.mdCommittedIntent)return state.mdCommittedIntent;
- const action=mdUncommittedBossIntent();
+ if(state.mdCommittedIntentTurn===state.turn && state.mdCommittedIntent)return state.mdCommittedIntent;  const action=(state.mdPhaseRecoveryPending!=null&&state.turn>state.mdPhaseRecoveryPending)?{kind:'md_phase_recovery',label:'✧ Phase Recovery · Gain 15 Block (no attack)'}:mdUncommittedBossIntent();
  if(action){state.mdCommittedIntentTurn=state.turn;state.mdCommittedIntent={...action};}
  return action;
 };
-function executeBossIntent(a){if(mdA2Identity())return mdA2AttackTurn(a);if(mdIsTy())return mdTyTurn(a);if(state.enemyType==='malthorne'){mdMalthorneTurn(a);return;}if(['celestine','nyxara','mirielle'].includes(state.enemyType)){mdNewBossTurn(a);return;}if(isHungryChef())return executeChefIntent(a);if(isSeraphine()){seraphineTurn(a);return;}if(isEclipseMoth()){executeMothIntent(a);return;}if(isWeepingPetal()){executePetalIntent(a);return;}if(isWolfPack()){if(mdIsSuuTriplets()){state.wolves.forEach((hp,i)=>{if(hp>0&&state.hp>0)mdSuuAct(i);});return;}wolfTurn();return;}
+function executeBossIntent(a){if(a?.kind==='md_phase_recovery'){state.mdPhaseRecoveryPending=null;state.enemyBlock=Math.min(120,(state.enemyBlock||0)+15);log('✧ The transformed boss gathers strength: +15 Block. No attack this turn.');return;}if(mdA2Identity())return mdA2AttackTurn(a);if(mdIsTy())return mdTyTurn(a);if(state.enemyType==='malthorne'){mdMalthorneTurn(a);return;}if(['celestine','nyxara','mirielle'].includes(state.enemyType)){mdNewBossTurn(a);return;}if(isHungryChef())return executeChefIntent(a);if(isSeraphine()){seraphineTurn(a);return;}if(isEclipseMoth()){executeMothIntent(a);return;}if(isWeepingPetal()){executePetalIntent(a);return;}if(isWolfPack()){if(mdIsSuuTriplets()){state.wolves.forEach((hp,i)=>{if(hp>0&&state.hp>0)mdSuuAct(i);});return;}wolfTurn();return;}
  if(isKitsune()){executeKitsuneIntent(a);return}
  const power=state.bossPower;
  if(a.kind==='ward'){state.enemyBlock+=a.b;log('Archmage gains '+a.b+' Block.');}
@@ -5766,12 +5799,12 @@ function enemyTurn(){
  if(busy||!state||state.encounterClosed)return;
  const battle=state,encounter=state.encounterId;
  const current=()=>state===battle&&state.encounterId===encounter&&!state.encounterClosed;
- // Retain the last complete player decision if the page closes during a paced attack.
+ if(mdNecroEndTurn())return;
+  // Retain the last complete player decision if the page closes during a paced attack.
  window.MDAutosave?.flush('before-enemy-turn');
   // Each turn ends with a complete discard. Nothing carries over in hand.
   if(state.hand.length)state.discard.push(...state.hand.splice(0));
-  busy=true;render();
-  if(document.body.classList.contains('md-act2-combat')){
+  busy=true;state.enemyBlock=0;render();   if(document.body.classList.contains('md-act2-combat')){
     const watchedState=state,watchedTurn=state.turn,watchedEncounter=state.encounterId;
     setTimeout(()=>{
       if(!document.body.classList.contains('md-act2-combat')||state!==watchedState||state.turn!==watchedTurn||state.encounterId!==watchedEncounter||!busy||state.encounterClosed||state.hp<=0||state.enemyHP<=0)return;
@@ -6143,7 +6176,7 @@ const candidateRows=shuffle(Array.from({length:depths},(_,i)=>i).filter(r=>!mini
 // Never place an Inn or Merchant in entrance/initial reachable offers.
 const mdSupportEligibleRows=candidateRows.filter(r=>r>=2);
 const starRows=candidateRows.slice(0,Math.min(namedTargetCount,namedPool.length));
-const safeRows=mdSupportEligibleRows.filter(r=>!starRows.includes(r)).slice(0,3);
+const safeRows=[];
 const chosenStars=shuffle(namedPool).slice(0,starRows.length);
 const starAtRow=new Map(starRows.map((r,i)=>[r,chosenStars[i]]));
 for(let c=0;c<lanes;c++){
@@ -6154,12 +6187,23 @@ for(let c=0;c<lanes;c++){
     laneTypes[c][r]=r===safeRows[0]?'inn':r===safeRows[1]?(c===0?'merchant':'chest'):(c===2?'merchant':'chest');
   }else{
     laneTypes[c][r]='fodder';laneEnemies[c][r]=fodderKinds[(r+c+mdAct)%fodderKinds.length];
-  }
+  }  } }
+ // Special rooms are spaced against OTHER ROOMS OF THE SAME TYPE only.
+ // The three branches remain available: crossing paths do not change the minimum row distance.
+ const mdSupportSchedule={chest:[2,6,10,14,18],merchant:[5,12,20],inn:[4,9,16]};
+ const mdSpecialRows=new Set();
+ for(const [type,requestedRows] of Object.entries(mdSupportSchedule)){
+   requestedRows.forEach((r,i)=>{
+     if(r>=depths) return;
+     const lane=(i+Math.floor(Math.random()*lanes))%lanes;
+     laneTypes[lane][r]=type; laneEnemies[lane][r]=null;
+     mdSpecialRows.add(r);
+   });
  }
-}
-const route=Array.from({length:depths+1},(_,r)=>r===depths?'skull':'room');
-const mdBossChoices=['archmage','malthorne'].filter(kind=>!mdDefeatedFinalBosses.includes(kind));
-const mdSelectedFinalBoss=mdBossChoices.length?random(mdBossChoices):null;
+ // Ensure the first accessible room is combat, even when the map is regenerated.
+ for(let lane=0;lane<lanes;lane++)if(['inn','merchant','chest','shop'].includes(laneTypes[lane][0])){laneTypes[lane][0]='fodder';laneEnemies[lane][0]=fodderKinds[lane%fodderKinds.length];}
+ const route=Array.from({length:depths+1},(_,r)=>r===depths?'skull':'room');
+const mdSelectedFinalBoss=mdAct===1?'malthorne':(random(['archmage','malthorne']));
 
 // The Lunar Path begins at ONE entrance, which immediately forks into
 // three winding routes. Further floors can cross, split and merge.
@@ -7911,11 +7955,11 @@ const baseHP=MD_A2_BOSS[n.enemyKind]?.hp??(n.enemyKind==='ty'?325:n.type==='skul
 const wolfHP=Math.max(1,Math.round((packKind?MD_PACKS[packKind].hp:25)*enemyMultiplier));
 const hp=n.enemyKind==='ty'?325:n.type==='skull'&&n.enemyKind==='malthorne'?175:wolfPack?wolfHP*packCount:Math.max(1,Math.round(baseHP*enemyMultiplier));
 document.body.classList.toggle('md-fodder-facing-left',n.type==='fodder');
-if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdRoomNumber=Math.max(1,Math.min(44,(mdAct-1)*22+(Number(n.row)||0)+1));state.mdRoomDamageMultiplier=n.type==='skull'?1:(mdAct===1?0.92:1)*(1+0.60*((mdAct-1)+Math.pow(Math.min(20,Math.max(0,Number(n.row)||0))/20,1.35)));if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdSoulBoss=n.type==='skull'&&!MD_A2_BOSS[n.enemyKind]&&n.enemyKind!=='malthorne';state.mdPrisons=[];state.mdSoulConsumed=[];state.mdPrisonTarget=null;state.mdLastSoulPrisonTurn=-99;state.mdSoulPrisonPending=0;state.mdSoulFeasts=0;state.mdSoulbound=0;state.encounterId=(state.encounterId||0)+1;state.encounterClosed=false;state.chefEscaped=false;state.chefManaPenalty=0;state.chefCoinsStolen=0;state.enemyType=MD_A2_BOSS[n.enemyKind]?n.enemyKind:n.enemyKind==='ty'?'ty':n.type==='skull'&&n.enemyKind==='malthorne'?'malthorne':['celestine','nyxara','mirielle'].includes(n.enemyKind)?n.enemyKind:chef?'chef':aspenor?'aspenor':seraphine?'seraphine':wolfPack?'wolfpack':weeping?'weeping':moth?'moth':lamia?'lamia':mai?'mai':suu?'suu':firstKitsune?'kitsune':'archmage';state.lamiaCoilShield=0;state.lamiaCoilReady=false;state.playerPoison=0;state.mdBurn=0;state.mdBurnPower=0;state.mdManaDevour=0;state.mdAspenorLastMove='';
+if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdRoomNumber=Math.max(1,Math.min(44,(mdAct-1)*22+(Number(n.row)||0)+1));state.mdRoomDamageMultiplier=n.type==='skull'?1:(mdAct===1?0.92:1)*(1+0.60*((mdAct-1)+Math.pow(Math.min(20,Math.max(0,Number(n.row)||0))/20,1.35)));if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdSoulBoss=n.type==='skull'&&!MD_A2_BOSS[n.enemyKind]&&n.enemyKind!=='malthorne';state.mdPrisons=[];state.mdSoulConsumed=[];state.mdPrisonTarget=null;state.mdLastSoulPrisonTurn=-99;state.mdSoulPrisonPending=0;state.mdSoulFeasts=0;state.mdSoulbound=0;state.mdNecroSouls=0;state.mdNecroThralls=[];state.mdNecroCovenant=false;state.encounterId=(state.encounterId||0)+1;state.encounterClosed=false;state.chefEscaped=false;state.chefManaPenalty=0;state.chefCoinsStolen=0;state.enemyType=MD_A2_BOSS[n.enemyKind]?n.enemyKind:n.enemyKind==='ty'?'ty':n.type==='skull'&&n.enemyKind==='malthorne'?'malthorne':['celestine','nyxara','mirielle'].includes(n.enemyKind)?n.enemyKind:chef?'chef':aspenor?'aspenor':seraphine?'seraphine':wolfPack?'wolfpack':weeping?'weeping':moth?'moth':lamia?'lamia':mai?'mai':suu?'suu':firstKitsune?'kitsune':'archmage';state.lamiaCoilShield=0;state.lamiaCoilReady=false;state.playerPoison=0;state.mdBurn=0;state.mdBurnPower=0;state.mdManaDevour=0;state.mdAspenorLastMove='';
  state.mdCommittedIntent=null;state.mdCommittedIntentTurn=null;state.mdMirrorHP=0;state.mdMirrorSummoned=false;state.mdMirrorDefeated=false;state.mdMirrorTarget=false;state.mdMirrorPoison=0;state.mdMirrorWeak=0;state.mdWeb=0;state.mdNextCardTax=0;state.mdNextSkillTax=0;
  state.mdJudgmentMarks=0;state.mdJudgmentAnnounced=false;state.mdCelestineAbsolved=false;state.mdCelestineLockedIntent=null;state.mdWebLockPending=0;state.mdWebLockedIndex=null;state.mdWebLockedTurn=null;state.maiAirborne=false;state.maiFlightAction=-1;state.suuAbsorption=0;state.suuAbsorbAction=-1;state.suuAlreadySplit=false;state.suuLocks=[0,0,0];state.suuCharmUntilTurn=0;state.playerVulnerableTurns=0;state.petalLamentDone=false;state.packKind=packKind;state.packStolen=packKind?Array(packCount).fill(0):null;state.packDamageBudget=Math.min(30,Math.max(18,Math.round(18*enemyMultiplier)));state.wolves=wolfPack?Array(packCount).fill(wolfHP):null;state.wolfPoison=wolfPack?Array(packCount).fill(0):null;state.wolfWeak=wolfPack?Array(packCount).fill(0):null;state.wolfMaxHP=wolfHP;state.wolfTarget=0;state.bleedTurns=0;state.bleedDamage=0;state.bindTurns=0;state.enemyDodge=0;
 for(const flag of Object.keys(state)){if(flag.startsWith('exp'))delete state[flag]}mdExpTurnStart();state.mdA2Phase=1;state.mdA2Fury=0;state.mdA2Resonance=0;state.mdA2Overload=0;state.mdA2LastHP=hp;state.mdA2ChargeReady=false;state.mdA2ChargeDamage=0;state.enemyMax=hp;state.enemyHP=hp;state.hp=runHP;state.enemyBlock=0;state.block=0;state.energy=3+(bonusManaBattles>0?1:0);state.strength=(state.mapStrength||0)+(romanceBattles>0?2:0);state.ward=false;state.summon=0;state.turn=1;state.enemyPoison=0;state.enemyWeak=0;state.playerWeak=0;state.packPower=0;state.combo=0;state.instability=0;state.surgeBonus=0;state.rangerFocus=0;state.bossPhase=1;state.mdTyHunger=0;state.mdTyFeastDamage=0;state.mdTyFeastInterrupted=false;state.mdTyFeastResolved=false;state.mdTyRevenge=false;state.mdTyTranceUsed=false;state.mdTyFeastSucceeded=false;state.mdTyFoodComaUsed=false;state.mdTyJustReset=false;state.mdTyLastHeavyTurn=-99;state.mdTyLastHeavyKind="";state.mdTyPhillySaid=false;state.mdTyReceiptDone=false;state.mdTyReceiptBonus=false;state.mdTyReviewPending=false;state.mdTyReviewDone=false;state.mdTyHandDone=false;state.mdBloodHunt=0;state.mdBloodHuntTurn=-1;state.mdAttacksPlayed=0;state.bossPower=0;state.bossCharge=0;state.bossAction=0;if(state.enemyType==='mirielle'){state.mdMirrorHP=0;state.mdMirrorSummoned=false;state.mdMirrorTarget=false;state.mdMirrorPoison=0;state.mdMirrorWeak=0;}state.intentIndex=0;state.lunarPhase=0;state.lunarProgress=0;state.lunarLast='';state.lunarMana=0;state.lunarPlayerStrength=0;state.lunarBossStrength=0;state.lunarStrengthTurns=0;state.deck=rand([...state.deck,...state.hand,...state.discard,...(state.mdLegendaryExhausted||[]),...(state.mdNoxiousExhausted||[])]);state.mdNoxiousExhausted=[];state.mdNoxiousUsed=false;state.mdLegendaryExhausted=[];state.mdLegendaryUsed=[];state.hand=[];state.discard=[];draw(6);if((state.eventBonusDrawBattles||0)>0){draw(1);state.eventBonusDrawBattles--;}if((state.eventProtectionBattles||0)>0){state.block+=15;state.eventProtectionBattles--;}lunarStartBattle();busy=false;render();if(state.enemyType==='ty'){window.MoonlightSoundtrack?.enterTy();mdTySpeech("Name's Ty. Y'all know anywhere around here that makes a good cheesesteak?",3000);}if(chef){window.MoonlightSoundtrack?.enterChef();if(typeof chefSpeak==='function'){chefSpeak("Hey man, I know you're on an adventure right now, but can I hold $5 ?");const battle=state,encounter=state.encounterId;chefDialogueTimer=setTimeout(()=>{chefDialogueTimer=null;if(state!==battle||state.encounterId!==encounter||state.chefEscaped)return;const bubble=document.getElementById('chefDialogue');if(bubble)bubble.hidden=true;},7000);}}log(n.enemyKind==='ty'?'STAR ENCOUNTER · TY WITH THE PAPER BAG':chef?'STAR ENCOUNTER · HUNGRY CHEF':n.type==='skull'?(MD_A2_BOSS[n.enemyKind]?'ACT II STORY BOSS · '+MD_A2_BOSS[n.enemyKind].name:n.enemyKind==='malthorne'?'FINAL BOSS · MALTHORNE · EMERALD HELLFANG':'FINAL BOSS · SHADOW ARCHMAGE'):n.type==='moon'?(n.enemyKind==='celestine'?'MOON MINI-BOSS · CELESTINE · THE BROKEN SERAPH':n.enemyKind==='nyxara'?'MOON MINI-BOSS · NYXARA · THE VELVET WIDOW':n.enemyKind==='mirielle'?'MOON MINI-BOSS · MIRIELLE · THE SHATTERED BALLERINA':aspenor?'MOON MINI-BOSS · ASPENOR · THE MOONFIRE DRAGON':seraphine?'MOON MINI-BOSS · LADY SERAPHINE · THE BLOOD COUNTESS':mai?'MOON MINI-BOSS · MAI, THE FALLEN':lamia?'MOON MINI-BOSS · LAMIA, THE SERPENT SORCERESS':'MOON MINI-BOSS · ECLIPSE MOTH'):(wolfPack?(state.packKind&&MD_PACKS[state.packKind]?'LESSER MINIONS APPEAR!\n'+mdPackName().toUpperCase():'STAR ENCOUNTER · THORNBOUND WOLF PACK · THREE PREDATORS'):weeping?'STAR ENCOUNTER · WEEPING PETAL · THE FORSAKEN BLOSSOM':moth?'STAR ENCOUNTER · ECLIPSE MOTH · LUNAR HORROR':lamia?'STAR ENCOUNTER · LAMIA · SERPENT SORCERESS':mai?'STAR ENCOUNTER · MAI, THE FALLEN':suu?'STAR ENCOUNTER · SUU · GIANT SLIME':firstKitsune?'STAR ENCOUNTER · AMETHYST KITSUNE · TRICKSTER':'SKIRMISH · MOONLIT SHADE'));}
-start=function(h){window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();window.MoonlightSoundtrack?.leaveBoss();if(mdBodyPreview)mdFinishBodyPreview();mdCancelBodyLoot();if(mdEventPreview)mdFinishEventPreview();window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;victoryPending=false;mdCloseRewards();mdRewardSession=null;originalStart(h);state.mdLegendaryUsed=[];state.mdLegendaryExhausted=[];state.mapStrength=0;mdAct=1;mdActTransitionPending=false;mdDefeatedFinalBosses=[];coins=20;corruption=0;bonusManaBattles=0;familiarBattles=0;romanceBattles=0;runRelics=[];charonSpent=false;lootClaimed=0;makeMap();updateEconomy();show()};
+start=function(h){window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();window.MoonlightSoundtrack?.leaveBoss();if(mdBodyPreview)mdFinishBodyPreview();mdCancelBodyLoot();if(mdEventPreview)mdFinishEventPreview();window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;victoryPending=false;mdCloseRewards();mdRewardSession=null;window.MDMegaDefeat?.reset();originalStart(h);state.mdLegendaryUsed=[];state.mdLegendaryExhausted=[];state.mapStrength=0;mdAct=1;mdActTransitionPending=false;mdDefeatedFinalBosses=[];coins=20;corruption=0;bonusManaBattles=0;familiarBattles=0;romanceBattles=0;runRelics=[];charonSpent=false;lootClaimed=0;makeMap();updateEconomy();show()};
 let victoryPending=false;
 finish=function(win){
  if(state&&state.hp<=0)win=false;
@@ -8985,7 +9029,7 @@ window.MoonAct2Combat={
       { src: 'assets/music/Moon, Come Closer.mp3', title: 'Moon, Come Closer' }
     ],
     deck: { src: 'assets/music/player-two.mp3', title: 'Player Two' },
-    shop: { src: 'assets/music/Alchemy Bottle Chimes.mp3', title: "Alchemy Bottle Chimes" },
+    shop: { src: 'assets/music/mopsy-shop.mp3', title: "Mopsy's Shop" },
     chef: { src: 'assets/music/Elaborate, Ray.mp3', title: 'Elaborate, Ray' },
     ty: { src: 'assets/music/boss.mp3', title: 'Ty With the Paper Bag' },
     boss: { src: 'assets/music/Moonlight in the Shadows.mp3', title: 'Moonlight in the Shadows' }
@@ -13333,6 +13377,17 @@ html:has(#mdRewardOverlay:not([hidden])), body.md-rewards-open { overflow: hidde
 })();
 </script>
 
+<script id="md-status-layout-common">
+window.MDStatusOffsets=function(key,statusIndex){
+ if(typeof state==='undefined'||!state)return 0;
+ let values;
+ if(key==='player')values=[state.playerPoison||0,state.playerWeak||0,state.mdBurn||0];
+ else if(key.startsWith('wolf')){const i=Number(key.slice(4));values=[state.wolfPoison?.[i]||0,state.wolfWeak?.[i]||0,state.wolfBurn?.[i]||0];}
+ else values=[state.enemyPoison||0,state.enemyWeak||0,state.enemyBurn||0];
+ const active=values.map((n,i)=>Number(n)>0?i:-1).filter(i=>i>=0);const pos=active.indexOf(statusIndex);
+ return pos<0?0:(pos-(active.length-1)/2)*55;
+};
+</script>
 <style id="md-poison-counter-styles">
 #md-poison-display-layer{position:absolute;inset:0;z-index:45;pointer-events:none;overflow:visible;}
 .md-poison-counter{position:absolute;width:56px;transform:translate(-50%,-100%);text-align:center;pointer-events:none;filter:drop-shadow(0 2px 3px #000b);}
@@ -13389,7 +13444,7 @@ html:has(#mdRewardOverlay:not([hidden])), body.md-rewards-open { overflow: hidde
    const paintedHeight=element.tagName==='IMG'&&element.naturalHeight ? element.naturalHeight*scale : r.height;
    // Standalone: centered on the monster's torso. Packs: ABOVE each wolf.
     const y=key==='player' ? paintedTop-arena.top+Math.min(4,paintedHeight*.03) : wolf ? paintedTop-arena.top+4 : paintedTop-arena.top+paintedHeight*.65;
-   badge.style.left=Math.max(28,Math.min(arena.width-28,r.left-arena.left+r.width*.52))+'px';
+   badge.style.left=Math.max(28,Math.min(arena.width-28,r.left-arena.left+r.width*.52+(window.MDStatusOffsets?.(key,0)||0)))+'px';
    badge.style.top=Math.max(key==='player'?54:(wolf?60:95),Math.min(arena.height-12,y))+'px';
  }
  function update(){
@@ -13588,7 +13643,7 @@ html:has(#mdRewardOverlay:not([hidden])), body.md-rewards-open { overflow: hidde
 </script>
 <script id="md-final-select-events">(()=>{
 let picked='isa';const root=document.getElementById('startOverlay');
-root?.querySelectorAll('.md-hero-hit').forEach(b=>{b.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();picked=b.dataset.hero;root.querySelectorAll('.md-hero-hit').forEach(x=>x.classList.toggle('is-selected',x===b));document.getElementById('mdSelectedSorcerer').textContent=(picked==='isa'?'ISA · CRYSTAL GAUGE · HEALING':'REI · ARCANE BURST · DAMAGE')+' · '+(DECKS[chosenDeck]?.title||'');},{capture:true})});
+root?.querySelectorAll('.md-hero-hit').forEach(b=>{b.addEventListener('click',e=>{e.stopImmediatePropagation();e.preventDefault();picked=b.dataset.hero;root.querySelectorAll('.md-hero-hit').forEach(x=>x.classList.toggle('is-selected',x===b));(document.getElementById('mdSelectedSorcerer')||{textContent:''}).textContent=(picked==='isa'?'ISA · CRYSTAL GAUGE · HEALING':'REI · ARCANE BURST · DAMAGE')+' · '+(DECKS[chosenDeck]?.title||'');},{capture:true})});
 const startBtn=document.getElementById('mdBeginDuel');startBtn?.addEventListener('click',()=>{start(picked);});
 const continueBtn=document.getElementById('mdContinueRunArt');continueBtn?.addEventListener('click',()=>{window.MDAutosave?.continueRun?.();});
 function updateContinue(){const shouldHide=!window.MDAutosave?.hasSave?.();if(continueBtn.hidden!==shouldHide)continueBtn.hidden=shouldHide;}
@@ -13820,11 +13875,6 @@ attack=function(n,pierce){if(isBoss()&&target()){damageSkull(n);return;}return o
 poison=function(n){if(isBoss()&&target()){const p=target();p.poison=(p.poison||0)+Math.max(0,Number(n)||0);log('Prison Skull gains '+n+' Poison.');rebuild();return;}return oldPoison.apply(this,arguments);};
 play=function(i){
  const isTarget=isBoss()&&target();
- if(isBoss()&&state.mdSoulbound>0&&state.hand[i]&&CARDS[state.hand[i]]){
-   const c=CARDS[state.hand[i]];
-   if(state.energy<c.cost+1){log('SOULBOUND · This spell requires 1 additional Mana.');return;}
-   state.energy-=1;state.mdSoulbound-=1;
- }
  try{return oldPlay.apply(this,arguments);}finally{stopTarget();rebuild();}
 };
 render=function(){const out=oldRender.apply(this,arguments);rebuild();return out;};
@@ -14532,8 +14582,7 @@ window.MDSkirmishBeta={open:show,close,active:()=>shell.classList.contains('open
 window.MDMalthorneArt = ["assets/media/ff43f78bec2671c4.webp","assets/media/a38d1f9993d39be1.webp","assets/media/8c7125d425a59803.webp"];
 function mdMalthornePhaseUpdate(){
  if(!state||state.enemyType!=='malthorne'||state.enemyHP>0||state.bossPhase>=3)return;
- state.bossPhase++;
- state.enemyMax=[175,200,225][state.bossPhase-1];
+ state.bossPhase++;state.mdPhaseRecoveryPending=state.turn;  state.enemyMax=[175,200,225][state.bossPhase-1];
  state.enemyHP=state.enemyMax;
  state.enemyBlock=0;state.bossAction=0;
  // Preserve Hunt and debuffs across transformations; never carry damage into the next bar.
@@ -15769,4 +15818,136 @@ window.MDStoryProfile={get,snapshot,restore,syncFlags,syncActI,awardBoss,install
  window.MDBurstCutInTest=Object.freeze({play:trigger});
 })();
 </script>
+<script id="md-necro-hud-render">
+(function(){
+ const soulXs=[317,413,509,605,701,797],thrallXs=[1692,1836,1978];
+ let hud;
+ function ensure(){
+  const host=document.querySelector('.lower');if(!host)return null;
+  if(hud?.isConnected)return hud;
+  hud=document.createElement('div');hud.id='mdNecroHUD';hud.setAttribute('role','img');hud.setAttribute('aria-label','Necronomicon Souls and Thralls');
+  for(const [kind,coords,asset] of [['soul',soulXs,'md-necro-soul-lit.png'],['thrall',thrallXs,'md-necro-thrall-lit.png']]){
+   coords.forEach((x,i)=>{const icon=document.createElement('img');icon.className='md-necro-lit '+kind;icon.dataset.kind=kind;icon.dataset.index=String(i);icon.src='assets/media/'+asset;icon.alt='';icon.style.left=x/2172*100+'%';hud.appendChild(icon);});
+  }
+  host.appendChild(hud);return hud;
+ }
+ window.MDNecroHUD={refresh(){const el=ensure();if(!el)return;const visible=!!state&&(chosenDeck==='necro'||(state.deck||[]).some(id=>id.startsWith('necro_'))||(state.hand||[]).some(id=>id.startsWith('necro_')));el.hidden=!visible;if(!visible)return;
+  const souls=Math.min(6,Math.max(0,state.mdNecroSouls||0)),thralls=Math.min(3,Math.max(0,(state.mdNecroThralls||[]).length));el.setAttribute('aria-label','Souls '+souls+'/6; Thralls '+thralls+'/3');
+  el.querySelectorAll('.md-necro-lit').forEach(icon=>icon.classList.toggle('active',Number(icon.dataset.index)<(icon.dataset.kind==='soul'?souls:thralls)));
+ }};
+})();
+</script><style id="md-mega-pass2-ui">
+/* Approved pixel-art End Turn button: no smaller tagline; retains native keyboard/click behavior. */
+#endTurn.turnbtn{
+ background:transparent url('assets/media/md-end-turn.png') center/contain no-repeat!important;
+ border:none!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;
+ font-size:0!important;letter-spacing:0!important;min-width:118px!important;
+ width:clamp(118px,10vw,190px)!important;height:clamp(70px,6vw,108px)!important;
+ min-height:70px!important;flex:0 0 auto!important;padding:0!important;cursor:pointer!important;
+}
+#endTurn.turnbtn:disabled{filter:grayscale(.75) brightness(.58)!important;cursor:not-allowed!important;}
+#endTurn.turnbtn:focus-visible{outline:2px solid #fae5a1!important;outline-offset:3px!important;}
+#mdMegaDefeat{position:fixed;inset:0;display:grid;place-items:center;z-index:999990;background:#09040d;}
+#mdMegaDefeat[hidden]{display:none!important;}
+#mdMegaDefeat .md-defeat-stage{position:relative;width:min(100vw, 133.333vh);height:min(100vh,75vw);background:#0b0416;background-size:100% 100%;background-position:center;background-repeat:no-repeat;}
+#mdMegaDefeat .md-defeat-stage[data-stage="flash"]{background-image:url('assets/media/md-defeat-eclipse.webp')}
+#mdMegaDefeat .md-defeat-stage[data-stage="results"]{background-image:url('assets/media/md-defeat-results.webp')}
+#mdMegaDefeat .md-defeat-stage[data-stage="flash"] .md-defeat-numbers,#mdMegaDefeat .md-defeat-stage[data-stage="flash"] .md-defeat-menu{display:none!important;}
+#mdMegaDefeat .md-defeat-numbers{position:absolute;left:15.2%;right:16.4%;bottom:8.6%;height:10.9%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:0;text-align:center;color:#ffe0a3;text-shadow:0 2px 2px #190008;}
+#mdMegaDefeat .md-defeat-numbers section{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:.25em;}
+#mdMegaDefeat .md-defeat-numbers small{font:700 clamp(9px,1.5vw,19px) Georgia,serif;line-height:1.1;white-space:nowrap}
+#mdMegaDefeat .md-defeat-numbers strong{font:900 clamp(12px,2.25vw,30px) Georgia,serif;line-height:1.1}
+#mdMegaDefeat .md-defeat-menu{position:absolute;bottom:1%;left:50%;transform:translateX(-50%);min-height:35px;padding:7px 19px;border:2px solid #ec924f;border-radius:5px;background:#390518;color:#ffdd9a;font:bold clamp(10px,1.4vw,16px) Georgia,serif;box-shadow:0 0 9px #dd263855;cursor:pointer;white-space:nowrap}
+#mdMegaDefeat .md-defeat-menu:focus-visible{outline:3px solid #fff0ac}
+@media(max-width:700px){#mdMegaDefeat .md-defeat-numbers{bottom:8%;}#mdMegaDefeat .md-defeat-numbers small{font-size:8px}#mdMegaDefeat .md-defeat-numbers strong{font-size:11px}#mdMegaDefeat .md-defeat-menu{min-height:30px;padding:4px 10px;font-size:10px}}
+</style><div id="mdMegaDefeat" hidden role="dialog" aria-modal="true" aria-label="Moonlight Duel Game Over">
+<div class="md-defeat-stage" data-stage="flash"><div class="md-defeat-numbers" aria-live="polite">
+<section><small>Damage Dealt</small><strong data-result="damage">0</strong></section>
+<section><small>HP Restored</small><strong data-result="heal">0</strong></section>
+<section><small>Final Floor</small><strong data-result="floor">Act I · 1</strong></section>
+</div><button class="md-defeat-menu" type="button">RETURN TO MAIN MENU</button></div></div><script id="md-mega-pass2-defeat-code">
+(function(){'use strict';
+ const stats={damageDealt:0,hpRestored:0,monstersSlain:0,latestFloor:'Act I · 1'};
+ const bound=new WeakSet();
+ function clamp(n){return Math.max(0,Math.round(Number(n)||0));}
+ function reset(){stats.damageDealt=0;stats.hpRestored=0;stats.monstersSlain=0;stats.latestFloor='Act I · 1';}
+ function track(battle){
+  if(!battle||typeof battle!=='object'||bound.has(battle))return;
+  bound.add(battle);
+  for(const pair of [['enemyHP','damageDealt',false],['hp','hpRestored',true]]){
+   const [key,metric,up]=pair;
+   let value=Number(battle[key]);if(!Number.isFinite(value))continue;
+   Object.defineProperty(battle,key,{enumerable:true,configurable:true,get(){return value;},set(next){
+    const n=Number(next);if(!Number.isFinite(n)){value=next;return;}
+    const delta=up?n-value:value-n;
+    // Never count phase transformations as damage; these restore/increase HP.
+    if(delta>0)stats[metric]+=Math.round(delta);
+    value=n;
+   }});
+  }
+ }
+ function show(context){
+  const overlay=document.getElementById('mdMegaDefeat');if(!overlay)return false;
+  const stage=overlay.querySelector('.md-defeat-stage');
+  if(context?.floor)stats.latestFloor=context.floor;
+  overlay.querySelector('[data-result="damage"]').textContent=clamp(stats.damageDealt).toLocaleString();
+  overlay.querySelector('[data-result="heal"]').textContent=clamp(stats.hpRestored).toLocaleString();
+  overlay.querySelector('[data-result="floor"]').textContent=stats.latestFloor;
+  overlay.hidden=false;stage.dataset.stage='flash';
+  const token=Date.now();overlay.dataset.token=String(token);
+  setTimeout(()=>{if(overlay.dataset.token===String(token)&&!overlay.hidden)stage.dataset.stage='results';},2100);
+  return true;
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+  const overlay=document.getElementById('mdMegaDefeat');
+  overlay?.querySelector('.md-defeat-menu')?.addEventListener('click',()=>{
+   overlay.hidden=true;
+   const old=document.getElementById('resultOverlay');old?.classList.add('hidden');
+   const main=document.getElementById('moonLaunch');
+   if(main){main.classList.remove('hidden');document.getElementById('moonTestMenu')?.classList.add('hidden');}
+   else document.getElementById('startOverlay')?.classList.remove('hidden');
+  });
+ });
+ window.MDMegaDefeat={stats,track,reset,show};
+})();
+</script>
+<style id="md-weak-burn-badges-style">
+#md-weak-burn-layer{position:absolute;inset:0;z-index:46;pointer-events:none;overflow:visible;}
+.md-effect-gem{position:absolute;width:56px;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 3px #000a);}
+.md-effect-gem img{width:100%;height:auto;display:block;}
+.md-effect-gem strong{position:absolute;left:48%;top:48%;width:32%;transform:translate(-50%,-50%);font:900 23px Cinzel,Georgia,serif;text-align:center;color:#ffdfa5;text-shadow:0 0 3px #10031a,0 0 6px #080111;-webkit-text-stroke:.5px #270b0c;}
+@media(max-width:650px){.md-effect-gem{width:46px}.md-effect-gem strong{font-size:19px}}
+</style><script id="md-weak-burn-badges-controller">(()=>{
+ const layers=new Map();let pending=0;
+ function getLayer(){const arena=document.getElementById('arena');if(!arena)return null;let layer=document.getElementById('md-weak-burn-layer');if(!layer){layer=document.createElement('div');layer.id='md-weak-burn-layer';arena.appendChild(layer)}return layer;}
+ function show(key,kind,num,element,wolf){const id=key+':'+kind;let node=layers.get(id);const value=Math.max(0,Math.floor(Number(num)||0));
+  if(value===0||!element||!element.isConnected){if(node)node.remove();layers.delete(id);return;}
+  if(!node){node=document.createElement('div');node.className='md-effect-gem';const img=document.createElement('img');img.src='assets/media/md-status-'+kind+'-blank.png';img.alt='';const text=document.createElement('strong');node.append(img,text);getLayer()?.appendChild(node);layers.set(id,node);}
+  node.querySelector('strong').textContent=value;node.setAttribute('aria-label',kind+' '+value);
+  const arena=document.getElementById('arena')?.getBoundingClientRect();const r=element.getBoundingClientRect();if(!arena||!r.width)return;
+  let paintedTop=r.top,paintedHeight=r.height;
+  if(element.tagName==='IMG'&&element.complete&&element.naturalHeight&&element.naturalWidth){const scale=Math.min(r.width/element.naturalWidth,r.height/element.naturalHeight);paintedHeight=element.naturalHeight*scale;const pos=getComputedStyle(element).objectPosition.split(' ')[1]||'50%';paintedTop+=(r.height-paintedHeight)*(/100%|bottom/i.test(pos)?1:/0%|top/i.test(pos)?0:.5);}
+  const y=key==='player'?paintedTop-arena.top+Math.min(4,paintedHeight*.03):wolf?paintedTop-arena.top+4:paintedTop-arena.top+paintedHeight*.65;
+  node.style.left=Math.max(28,Math.min(arena.width-28,r.left-arena.left+r.width*.52+(window.MDStatusOffsets?.(key,kind==='weak'?1:2)||0)))+'px';
+  node.style.top=Math.max(key==='player'?54:(wolf?60:95),Math.min(arena.height-12,y))+'px';
+ }
+ function update(){pending=0;if(typeof state==='undefined'||!state){for(const n of layers.values())n.remove();layers.clear();return;}
+  const player=document.querySelector('#playerActor > img,#playerActor .isa-portrait,#playerActor');
+  show('player','weak',state.playerWeak,player,false);show('player','burn',state.mdBurn,player,false);
+  const pack=state.enemyType==='wolfpack'&&Array.isArray(state.wolves),units=[...document.querySelectorAll('#enemyActor .wolf-unit')];
+  if(pack){show('enemy','weak',0,null);show('enemy','burn',0,null);units.forEach((unit,i)=>{const actor=unit.querySelector('img')||unit;show('wolf'+i,'weak',state.wolves[i]>0?(state.wolfWeak?.[i]||0):0,actor,true);show('wolf'+i,'burn',state.wolves[i]>0?(state.wolfBurn?.[i]||0):0,actor,true);});}
+  else{for(let i=0;i<3;i++){show('wolf'+i,'weak',0,null);show('wolf'+i,'burn',0,null);}const enemy=document.querySelector('#enemyActor > img,#enemyActor .archmage-art,#enemyActor');show('enemy','weak',state.enemyHP>0?state.enemyWeak:0,enemy,false);show('enemy','burn',state.enemyHP>0?state.enemyBurn:0,enemy,false);}
+ }
+ function refresh(){if(!pending)pending=requestAnimationFrame(update)}
+ if(typeof render==='function'){const old=render;render=function(...args){const out=old.apply(this,args);refresh();return out}}
+ window.addEventListener('resize',refresh,{passive:true});document.addEventListener('scroll',refresh,{capture:true,passive:true});refresh();
+ window.MDWeakBurnCounters={refresh,update};
+})();</script><style id="md-mega-patch-ui-final-tuning">
+/* Position the new Necromancer gauge on the right, out of the center Crystal Gauge. */
+body .lower #mdNecroHUD{left:auto!important;right:4%!important;top:-8px!important;transform:none!important;width:min(350px,28vw)!important;}
+@media(max-width:760px){body .lower #mdNecroHUD{right:3%!important;width:min(270px,38vw)!important;top:-7px!important}}
+/* Original End Turn selector was more specific than the first asset style. */
+body .lower #endTurn.turnbtn.md-end-turn,body #endTurn.turnbtn{background:transparent url('assets/media/md-end-turn.png') center/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;font-size:0!important;width:clamp(118px,11vw,190px)!important;height:clamp(70px,6vw,108px)!important;min-height:70px!important;padding:0!important;}
+body #endTurn.turnbtn>*{visibility:hidden!important}
+</style>
 </body></html>
