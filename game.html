@@ -12900,7 +12900,18 @@ body.md-mopsy-open{overflow:hidden;}
     hasSave: () => resumable(latest),
     inspect: () => clone({ status, error, source, mode, pending: queued, conflict, lastReason, record: latest }),
     keys: Object.freeze({ primary: PRIMARY, backup: BACKUP }),
-    validate
+    validate,
+    // Supabase jsonb may reorder object keys. Validate all original run/combat
+    // invariants after rebuilding the order-sensitive checksum on an owned
+    // legacy cloud record; never weaken local save verification.
+    normalizeCloudRecord: record => {
+      try {
+        if (!record || record.format !== FORMAT || record.version !== VERSION) return null;
+        const rebuilt = clone(record);
+        rebuilt.checksum = hash(signedData(rebuilt));
+        return validate(rebuilt) ? rebuilt : null;
+      } catch (_) { return null; }
+    }
   };
   const originalStart = start;
   start = function (character, ...args) {
@@ -16680,13 +16691,24 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  if(interactive&&existing&&!confirm(`Replace Cloud Slot ${slot} (${existing.summary||'saved run'}) with your current local run?`))return;
  if(!interactive&&existing&&lastRemoteTimestamp&&existing.updated_at!==lastRemoteTimestamp){activeSlot=0;throw Error('Cloud slot changed on another device. Automatic syncing stopped to prevent overwriting it. Load the newer slot or save manually after reviewing.');}
  const summary=`${record.combat?.hero==='rei'?'Rei':'Isa'} · ${record.combat?.chosenDeck||record.combat?.deckDefinition?.title||'Grimoire'} · ${record.run?.phase||'Dungeon'} · ${new Date(record.savedAt).toLocaleString()}`;
- const payload={user_id:user.id,slot,save_data:record,summary};
+ // Keep signed save JSON as a STRING inside JSONB: Supabase may reorder
+ // object keys, which otherwise invalidates Moonlight Duel's checksum.
+ const payload={user_id:user.id,slot,save_data:{encoding:'md-json-string-v1',payload:JSON.stringify(record)},summary};
  let data,error;
  if(existing&& !interactive){const res=await client.from(TABLE).update(payload).eq('user_id',user.id).eq('slot',slot).eq('updated_at',existing.updated_at).select('updated_at').maybeSingle();data=res.data;error=res.error;if(!error&&!data)throw Error('Cloud slot was updated elsewhere. Auto-sync stopped.');}
  else{const res=await client.from(TABLE).upsert(payload,{onConflict:'user_id,slot'}).select('updated_at').single();data=res.data;error=res.error;}
  if(error)throw error;activeSlot=slot;lastRemoteTimestamp=data.updated_at;message(`Saved to Cloud Slot ${slot}. Auto-sync enabled for this device.`);await refresh()}
  async function loadSlot(slot){requireAuth();const {data,error}=await client.from(TABLE).select('save_data,updated_at,summary').eq('user_id',user.id).eq('slot',slot).single();if(error)throw error;
- const incoming=data?.save_data;if(!validateRecord(incoming))throw Error('This cloud save is incompatible or damaged. Local save was NOT changed.');
+ let incoming=data?.save_data;
+ if(incoming?.encoding==='md-json-string-v1' && typeof incoming.payload==='string'){
+   try{incoming=JSON.parse(incoming.payload)}catch(_){incoming=null}
+ }else if(incoming?.format==='moonlight-duel-run' && !validateRecord(incoming)){
+   // Legacy saves were written as raw jsonb. Supabase rearranged keys and
+   // broke the order-sensitive checksum; restore only after the full game
+   // validator accepts the reconstructed signed record.
+   incoming=window.MDAutosave?.normalizeCloudRecord?.(incoming)||null;
+ }
+ if(!validateRecord(incoming))throw Error('Cloud checkpoint failed validation. Local save was NOT changed.');
  if(incoming.combat?.state?.hp<=0||incoming.run?.finished||incoming.run?.terminal)throw Error('This cloud save is not a resumable Tower run.');
  const existing=localRecord();const text=existing?'Replace the LOCAL save on this device with Cloud Slot '+slot+'? Your local run will be backed up first.':'Download Cloud Slot '+slot+' onto this device and continue?';if(!confirm(text))return;
  try{if(existing)localStorage.setItem(BACKUP_KEY,JSON.stringify(existing));localStorage.setItem(LOCAL_KEY,JSON.stringify(incoming));}catch(e){throw Error('Unable to store downloaded cloud save locally: '+normalizeError(e))}
