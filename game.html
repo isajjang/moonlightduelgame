@@ -3833,6 +3833,7 @@ function mdNecroSouls(n){if(!state)return 0;state.mdNecroSouls=Math.max(0,Math.m
 function mdNecroConsume(n){if(!state)return 0;const used=Math.min(state.mdNecroSouls||0,Math.max(0,n|0));state.mdNecroSouls-=used;return used;}
 function mdNecroThralls(){return Array.isArray(state?.mdNecroThralls)?state.mdNecroThralls:[];}
 function mdNecroSummon(n=1){if(!state)return 0;state.mdNecroThralls=mdNecroThralls();let added=0;while(added<n&&state.mdNecroThralls.length<3){state.mdNecroThralls.push(3);added++;}return added;}
+function mdNecroSummonOrBlock(n=1){if(mdNecroThralls().length>=3){block(8);return 0;}return mdNecroSummon(n);}
 function mdNecroSacrifice(){if(!state||!mdNecroThralls().length)return false;state.mdNecroThralls.shift();mdNecroLostThrall();return true;}
 function mdNecroLostThrall(){if(state?.mdNecroCovenant){mdNecroSouls(1);block(3);} }
 function mdNecroThrallAttack(){return 3+Math.min(4,Math.max(0,Number(state?.mdNecroThrallBonus)||0));}
@@ -3884,7 +3885,7 @@ function mdNecroTickRot(){
    if(typeof floatDamage==='function')floatDamage(total,'enemy');
   }
  }
- window.MDNecroHUD?.refresh?.();
+ window.MDNecroHUD?.refresh?.();window.MDWeakBurnCounters?.refresh?.();
  return total;
 }
 function mdNecroEndTurn(){if(!state||!mdNecroThralls().length||state.encounterClosed)return false;
@@ -3892,7 +3893,7 @@ function mdNecroEndTurn(){if(!state||!mdNecroThralls().length||state.encounterCl
  state.mdNecroThralls=left;
  return state.enemyHP<=0&&resolveEnemyDefeat('Thralls');}
 
-Object.assign(CARDS,{necro_grave_touch: {...C("Grave Touch",1,"Attack","Deal 7 damage. Gain 1 Soul.","necro_grave_touch",()=>{attack(7);mdNecroSouls(1)},"necro"),rarity:"Common"},necro_bone_ward: {...C("Bone Ward",1,"Skill","Gain 9 Block and 1 Soul.","necro_bone_ward",()=>{block(9);mdNecroSouls(1)},"necro"),rarity:"Common"},necro_crypt_whisper: {...C("Crypt Whisper",0,"Skill","Gain 1 Soul. Draw 1 card.","necro_crypt_whisper",()=>{mdNecroSouls(1);draw(1)},"necro"),rarity:"Common"},necro_raise_thrall: {...C("Raise Thrall",1,"Skill","Spend 2 Souls to summon a Thrall.","necro_raise_thrall",()=>{if((state.mdNecroSouls||0)>=2){mdNecroConsume(2);mdNecroSummon(1);}else log("Raise Thrall needs 2 Souls.")},"necro"),rarity:"Common"},necro_grave_stitch: {...C("Grave Stitch",1,"Skill","Heal 4 HP, plus 2 per active Thrall (max 8).","necro_grave_stitch",()=>{heal(Math.min(8,4+2*mdNecroThralls().length))},"necro"),rarity:"Common"},necro_death_knell: {...C("Death Knell",1,"Attack","Deal 9 damage, plus 3 per active Thrall.","necro_death_knell",()=>{attack(9+3*mdNecroThralls().length)},"necro"),rarity:"Common"},necro_last_rites: {...C("Last Rites",1,"Attack","Sacrifice a Thrall to deal 10 damage and gain 8 Block. Without one, deal 6 damage.","necro_last_rites",()=>{if(mdNecroSacrifice()){attack(10);block(8);}else attack(6)},"necro"),rarity:"Common"},necro_requiem: {...C("Requiem",2,"Attack","Consume up to 4 Souls. Deal 6 damage per Soul consumed.","necro_requiem",()=>{{const used=mdNecroConsume(4);if(used)attack(6*used);else log("Requiem requires Souls.")}},"necro"),rarity:"Common"}});
+Object.assign(CARDS,{necro_grave_touch: {...C("Grave Touch",1,"Attack","Deal 7 damage. Gain 1 Soul.","necro_grave_touch",()=>{attack(7);mdNecroSouls(1)},"necro"),rarity:"Common"},necro_bone_ward: {...C("Bone Ward",1,"Skill","Gain 9 Block and 1 Soul.","necro_bone_ward",()=>{block(9);mdNecroSouls(1)},"necro"),rarity:"Common"},necro_crypt_whisper: {...C("Crypt Whisper",0,"Skill","Gain 1 Soul and draw 1. At 6 Souls, summon 1 Thrall instead (or gain 8 Block at Thrall cap).","necro_crypt_whisper",()=>{if((state.mdNecroSouls||0)>=6){mdNecroSummonOrBlock(1);}else mdNecroSouls(1);draw(1)},"necro"),rarity:"Common"},necro_raise_thrall: {...C("Raise Thrall",1,"Skill","Spend 2 Souls to summon 1 Thrall. At 3 Thralls, gain 8 Block instead.","necro_raise_thrall",()=>{if(mdNecroThralls().length>=3){block(8);}else if((state.mdNecroSouls||0)>=2){mdNecroConsume(2);mdNecroSummon(1);}else log("Raise Thrall needs 2 Souls.")},"necro"),rarity:"Common"},necro_grave_stitch: {...C("Grave Stitch",1,"Skill","Heal 4 +2 per Thrall (max 8). At 0 Thralls, you may spend 2 Souls to summon 1 instead.","necro_grave_stitch",()=>{if(mdNecroThralls().length===0&&(state.mdNecroSouls||0)>=2&&window.confirm("Grave Stitch: spend 2 Souls to summon a Thrall instead of healing?")){mdNecroConsume(2);mdNecroSummonOrBlock(1);}else heal(Math.min(8,4+2*mdNecroThralls().length))},"necro"),rarity:"Common"},necro_death_knell: {...C("Death Knell",1,"Attack","Deal 9 damage, plus 3 per active Thrall.","necro_death_knell",()=>{attack(9+3*mdNecroThralls().length)},"necro"),rarity:"Common"},necro_last_rites: {...C("Last Rites",1,"Attack","Sacrifice a Thrall to deal 10 damage and gain 8 Block. Without one, deal 6 damage.","necro_last_rites",()=>{if(mdNecroSacrifice()){attack(10);block(8);}else attack(6)},"necro"),rarity:"Common"},necro_requiem: {...C("Requiem",2,"Attack","Consume up to 4 Souls. Deal 6 damage per Soul consumed.","necro_requiem",()=>{{const used=mdNecroConsume(4);if(used)attack(6*used);else log("Requiem requires Souls.")}},"necro"),rarity:"Common"}});
 function artSvg(kind){
  const motifs={
  poison:'<path d="M70 16 Q112 37 87 76 Q65 103 40 77 Q20 50 70 16Z" fill="#65c55c" stroke="#d6ff96" stroke-width="4"/><path d="M45 52 Q78 26 90 59 Q80 86 57 77Z" fill="#172b1d"/>',
@@ -4707,13 +4708,13 @@ if(window.MDExpansionArtwork){for(const [added,existing] of Object.entries({
 EXPANSION_CARDS["necro_soul_needle"]={name:"Soul Needle",cost:0,type:"Attack",desc:"Deal 3 damage. Gain 1 Soul.",art:"necro_soul_needle",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{attack(3);mdNecroSouls(1)}};
 EXPANSION_CARDS["necro_grave_tax"]={name:"Grave Tax",cost:1,type:"Attack",desc:"Deal 6 damage. Gain 2 Souls if target has Block.",art:"necro_grave_tax",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{{const hadBlock=state.enemyBlock>0;attack(6);if(hadBlock)mdNecroSouls(2);}}};
 EXPANSION_CARDS["necro_ossuary"]={name:"Ossuary",cost:1,type:"Skill",desc:"Gain 12 Block, plus 3 if you have at least 2 Souls.",art:"necro_ossuary",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{block(12+((state.mdNecroSouls||0)>=2?3:0))}};
-EXPANSION_CARDS["necro_funeral_bell"]={name:"Funeral Bell",cost:1,type:"Skill",desc:"Gain 2 Souls. Draw 1 card.",art:"necro_funeral_bell",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{mdNecroSouls(2);draw(1)}};
+EXPANSION_CARDS["necro_funeral_bell"]={name:"Funeral Bell",cost:1,type:"Skill",desc:"Gain 2 Souls; draw 1. With 0 Thralls, spend those Souls to summon 1 instead.",art:"necro_funeral_bell",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{if(!mdNecroThralls().length)mdNecroSummonOrBlock(1);else mdNecroSouls(2);draw(1)}};
 EXPANSION_CARDS["necro_wraith_bite"]={name:"Wraith Bite",cost:1,type:"Attack",desc:"Deal 8 damage. Heal 3 HP if you have at least 2 Thralls.",art:"necro_wraith_bite",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{attack(8);if(mdNecroThralls().length>=2)heal(3)}};
 EXPANSION_CARDS["necro_grave_pact"]={name:"Grave Pact",cost:1,type:"Skill",desc:"Sacrifice a Thrall. Gain 2 Souls and 1 Mana.",art:"necro_grave_pact",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{if(mdNecroSacrifice()){mdNecroSouls(2);state.energy++;}else log("No Thrall to sacrifice.")}};
 EXPANSION_CARDS["necro_bone_barrage"]={name:"Bone Barrage",cost:2,type:"Attack",desc:"Deal 8 damage plus 6 per active Thrall. Thralls remain alive.",art:"necro_bone_barrage",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{attack(8+6*mdNecroThralls().length)}};
 EXPANSION_CARDS["necro_epitaph"]={name:"Epitaph",cost:1,type:"Skill",desc:"Apply 1 Weak and 2 Rot to an enemy. Gain 1 Soul.",art:"necro_epitaph",grimoire:"necro",rarity:"Common",discoveryOnly:true,play:()=>{weakEnemy(1);mdNecroApplyRot(2);mdNecroSouls(1)}};
 EXPANSION_CARDS["necro_soul_harvest"]={name:"Soul Harvest",cost:1,type:"Attack",desc:"Deal 10 damage, gain 1 Soul. If this kills an enemy, gain 2 additional Souls (subject to cap).",art:"necro_soul_harvest",grimoire:"necro",rarity:"Rare",discoveryOnly:true,play:()=>{{attack(10);mdNecroSouls(1);if(state.enemyHP<=0)mdNecroSouls(2);}}};
-EXPANSION_CARDS["necro_march_of_the_dead"]={name:"March of the Dead",cost:2,type:"Skill",desc:"Summon 2 Thralls without spending Souls. If 3 Thralls already active, gain 12 Block instead.",art:"necro_march_of_the_dead",grimoire:"necro",rarity:"Rare",discoveryOnly:true,play:()=>{if(mdNecroThralls().length>=3)block(12);else mdNecroSummon(2)}};
+EXPANSION_CARDS["necro_march_of_the_dead"]={name:"March of the Dead",cost:2,type:"Skill",desc:"Summon 2 Thralls without spending Souls. If already at 3 Thralls, gain 8 Block instead.",art:"necro_march_of_the_dead",grimoire:"necro",rarity:"Rare",discoveryOnly:true,play:()=>{if(mdNecroThralls().length>=3)block(8);else mdNecroSummon(2)}};
 EXPANSION_CARDS["necro_necromancer_s_covenant"]={name:"Necromancer's Covenant",cost:3,type:"Power",desc:"Once per encounter. When a Thrall expires or is sacrificed, gain 1 Soul and 3 Block.",art:"necro_necromancer_s_covenant",grimoire:"necro",rarity:"Legendary",discoveryOnly:true,play:()=>{state.mdNecroCovenant=true}};
 EXPANSION_CARDS["necro_necronomicon_the_final_chapter"]={name:"Necronomicon: The Final Chapter",cost:3,type:"Attack",desc:"Once per encounter. Consume all Souls, sacrifice all Thralls, deal 7 damage per Soul plus 12 per Thrall, ignoring Block. Exhaust.",art:"necro_necronomicon_the_final_chapter",grimoire:"necro",rarity:"Legendary",discoveryOnly:true,play:()=>{{const souls=mdNecroConsume(6);const thralls=mdNecroThralls().length;state.mdNecroThralls=[];for(let i=0;i<thralls;i++)mdNecroLostThrall();const damage=7*souls+12*thralls;if(damage)attack(damage,true);else log("The Necronomicon lies dormant.");}}};
 // Legendary Grave Commander uses the game's standard once-per-encounter
@@ -4721,7 +4722,7 @@ EXPANSION_CARDS["necro_necronomicon_the_final_chapter"]={name:"Necronomicon: The
 EXPANSION_CARDS.necro_grave_commander={name:'Grave Commander',cost:2,type:'Skill',
  desc:'Summon 1 Thrall (3 turns). Active and future Thralls deal +2 damage this combat (max 7 each).',
  art:'necro_march_of_the_dead',grimoire:'necro',rarity:'Legendary',discoveryOnly:true,
- play:()=>{if(!state)return;mdNecroSummon(1);state.mdNecroThrallBonus=Math.min(4,(state.mdNecroThrallBonus||0)+2);state.mdGraveCommanderUsed=true;log('Grave Commander awakens! Thralls deal '+mdNecroThrallAttack()+' damage per attack.');window.MDNecroHUD?.refresh?.();}};
+ play:()=>{if(!state)return;mdNecroSummonOrBlock(1);state.mdNecroThrallBonus=Math.min(4,(state.mdNecroThrallBonus||0)+2);state.mdGraveCommanderUsed=true;log('Grave Commander awakens! Thralls deal '+mdNecroThrallAttack()+' damage per attack.');window.MDNecroHUD?.refresh?.();}};
 // Common Rot card; shares the existing approved Epitaph illustration.
 EXPANSION_CARDS.necro_grave_rot={name:'Grave Rot',cost:1,type:'Skill',
  desc:'Apply 4 Rot. At the start of the enemy turn, Rot deals damage equal to its stacks, then loses 1 stack. Rot generates 1 Soul per afflicted enemy per turn.',
@@ -13557,10 +13558,10 @@ window.MDStatusOffsets=function(key,statusIndex){
  if(typeof state==='undefined'||!state)return 0;
  let values;
  if(key==='player')values=[state.playerPoison||0,state.playerWeak||0,state.mdBurn||0];
- else if(key.startsWith('wolf')){const i=Number(key.slice(4));values=[state.wolfPoison?.[i]||0,state.wolfWeak?.[i]||0,state.wolfBurn?.[i]||0];}
- else values=[state.enemyPoison||0,state.enemyWeak||0,state.enemyBurn||0];
+ else if(key.startsWith('wolf')){const i=Number(key.slice(4));values=[state.wolfPoison?.[i]||0,state.wolfWeak?.[i]||0,state.wolfBurn?.[i]||0,state.mdNecroWolfRot?.[i]||0];}
+ else values=[state.enemyPoison||0,state.enemyWeak||0,state.enemyBurn||0,state.mdNecroRot||0];
  const active=values.map((n,i)=>Number(n)>0?i:-1).filter(i=>i>=0);const pos=active.indexOf(statusIndex);
- return pos<0?0:(pos-(active.length-1)/2)*(window.innerWidth<650?50:64);
+ return pos<0?0:(pos-(active.length-1)/2)*(key.startsWith("wolf")?(window.innerWidth<650?34:48):(window.innerWidth<650?50:64));
 };
 </script>
 <style id="md-poison-counter-styles">
@@ -16026,7 +16027,7 @@ window.MDStoryProfile={get,snapshot,restore,syncFlags,syncActI,awardBoss,install
   const souls=Math.min(6,Math.max(0,state.mdNecroSouls||0)),thralls=Math.min(3,Math.max(0,(state.mdNecroThralls||[]).length));const rotStacks=state.enemyType==='wolfpack'?(state.mdNecroWolfRot||[]).reduce((a,v,i)=>a+(state.wolves?.[i]>0?(Number(v)||0):0),0):(Number(state.mdNecroRot)||0);el.setAttribute('aria-label','Souls '+souls+'/6; Thralls '+thralls+'/3; Rot '+rotStacks);
   el.querySelectorAll('.md-necro-lit').forEach(icon=>icon.classList.toggle('active',Number(icon.dataset.index)<(icon.dataset.kind==='soul'?souls:thralls)));
   const damage=el.querySelector('.md-necro-damage');if(damage){const per=typeof mdNecroThrallAttack==='function'?mdNecroThrallAttack():3;damage.textContent='THRALL '+per+' EACH · '+(per*thralls)+'/TURN';}
-  const rot=el.querySelector('.md-necro-rot');if(rot){rot.textContent='ROT '+rotStacks+' · '+rotStacks+' NEXT';rot.classList.toggle('active',rotStacks>0);}
+  const rot=el.querySelector('.md-necro-rot');if(rot){rot.textContent='ROT = 1 DMG / STACK / TURN';rot.classList.remove('active');}
   const life=el.querySelector('.md-necro-life');if(life){life.textContent=thralls?'THRALL TURNS: '+(state.mdNecroThralls||[]).map(n=>Math.max(0,Number(n)||0)).join(' / '):'THRALLS: 0';}
  }};
 })();
@@ -16116,21 +16117,21 @@ window.MDStoryProfile={get,snapshot,restore,syncFlags,syncActI,awardBoss,install
  function getLayer(){const arena=document.getElementById('arena');if(!arena)return null;let layer=document.getElementById('md-weak-burn-layer');if(!layer){layer=document.createElement('div');layer.id='md-weak-burn-layer';arena.appendChild(layer)}return layer;}
  function show(key,kind,num,element,wolf){const id=key+':'+kind;let node=layers.get(id);const value=Math.max(0,Math.floor(Number(num)||0));
   if(value===0||!element||!element.isConnected){if(node)node.remove();layers.delete(id);return;}
-  if(!node){node=document.createElement('div');node.className='md-effect-gem';const img=document.createElement('img');img.src='assets/media/md-status-'+kind+'-blank.png';img.alt='';const text=document.createElement('strong');node.append(img,text);getLayer()?.appendChild(node);layers.set(id,node);}
+  if(!node){node=document.createElement('div');node.className='md-effect-gem';const img=document.createElement('img');img.src=kind==='rot'?'assets/media/md-status-rot-blank.png':'assets/media/md-status-'+kind+'-blank.png';img.alt='';const text=document.createElement('strong');node.append(img,text);getLayer()?.appendChild(node);layers.set(id,node);}
   node.querySelector('strong').textContent=value;node.setAttribute('aria-label',kind+' '+value);
   const arena=document.getElementById('arena')?.getBoundingClientRect();const r=element.getBoundingClientRect();if(!arena||!r.width)return;
   let paintedTop=r.top,paintedHeight=r.height;
   if(element.tagName==='IMG'&&element.complete&&element.naturalHeight&&element.naturalWidth){const scale=Math.min(r.width/element.naturalWidth,r.height/element.naturalHeight);paintedHeight=element.naturalHeight*scale;const pos=getComputedStyle(element).objectPosition.split(' ')[1]||'50%';paintedTop+=(r.height-paintedHeight)*(/100%|bottom/i.test(pos)?1:/0%|top/i.test(pos)?0:.5);}
   const y=key==='player'?paintedTop-arena.top+Math.min(4,paintedHeight*.03):wolf?paintedTop-arena.top+4:paintedTop-arena.top+paintedHeight*.65;
-  node.style.left=Math.max(28,Math.min(arena.width-28,r.left-arena.left+r.width*.52+(window.MDStatusOffsets?.(key,kind==='weak'?1:2)||0)))+'px';
+  node.style.left=Math.max(28,Math.min(arena.width-28,r.left-arena.left+r.width*.52+(window.MDStatusOffsets?.(key,kind==='weak'?1:kind==='burn'?2:3)||0)))+'px';
   node.style.top=Math.max(key==='player'?54:(wolf?60:95),Math.min(arena.height-12,y))+'px';
  }
  function update(){pending=0;if(typeof state==='undefined'||!state){for(const n of layers.values())n.remove();layers.clear();return;}
   const player=document.querySelector('#playerActor > img,#playerActor .isa-portrait,#playerActor');
   show('player','weak',state.playerWeak,player,false);show('player','burn',state.mdBurn,player,false);
   const pack=state.enemyType==='wolfpack'&&Array.isArray(state.wolves),units=[...document.querySelectorAll('#enemyActor .wolf-unit')];
-  if(pack){show('enemy','weak',0,null);show('enemy','burn',0,null);units.forEach((unit,i)=>{const actor=unit.querySelector('img')||unit;show('wolf'+i,'weak',state.wolves[i]>0?(state.wolfWeak?.[i]||0):0,actor,true);show('wolf'+i,'burn',state.wolves[i]>0?(state.wolfBurn?.[i]||0):0,actor,true);});}
-  else{for(let i=0;i<3;i++){show('wolf'+i,'weak',0,null);show('wolf'+i,'burn',0,null);}const enemy=document.querySelector('#enemyActor > img,#enemyActor .archmage-art,#enemyActor');show('enemy','weak',state.enemyHP>0?state.enemyWeak:0,enemy,false);show('enemy','burn',state.enemyHP>0?state.enemyBurn:0,enemy,false);}
+  if(pack){show('enemy','weak',0,null);show('enemy','burn',0,null);show('enemy','rot',0,null);units.forEach((unit,i)=>{const actor=unit.querySelector('img')||unit;show('wolf'+i,'weak',state.wolves[i]>0?(state.wolfWeak?.[i]||0):0,actor,true);show('wolf'+i,'burn',state.wolves[i]>0?(state.wolfBurn?.[i]||0):0,actor,true);show('wolf'+i,'rot',state.wolves[i]>0?(state.mdNecroWolfRot?.[i]||0):0,actor,true);});}
+  else{for(let i=0;i<3;i++){show('wolf'+i,'weak',0,null);show('wolf'+i,'burn',0,null);show('wolf'+i,'rot',0,null);}const enemy=document.querySelector('#enemyActor > img,#enemyActor .archmage-art,#enemyActor');show('enemy','weak',state.enemyHP>0?state.enemyWeak:0,enemy,false);show('enemy','burn',state.enemyHP>0?state.enemyBurn:0,enemy,false);show('enemy','rot',state.enemyHP>0?state.mdNecroRot:0,enemy,false);}
  }
  function refresh(){if(!pending)pending=requestAnimationFrame(update)}
  if(typeof render==='function'){const old=render;render=function(...args){const out=old.apply(this,args);refresh();return out}}
@@ -16269,7 +16270,7 @@ body.md-run-active-ui [id*="QuickTest"]{display:none!important;visibility:hidden
   el.hidden=rot<=0||!!st?.encounterClosed;
   if(!el.hidden)el.textContent='☠ ROT '+rot;
  }
- window.MDNecroRot={refresh:update};
+ window.MDNecroRot={refresh(){label?.remove();label=null;window.MDWeakBurnCounters?.refresh?.();}};
  document.addEventListener('DOMContentLoaded',update,{once:true});
 })();
 </script>
@@ -16359,4 +16360,26 @@ body:not(.md-test-session-active) #mdTyTestPanel{position:static!important}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
+
+<style id="md-necro-reliability-ui">
+/* Stats are below the decorative frame, never on top of one another. */
+#mdNecroHUD{overflow:visible!important}
+#mdNecroHUD .md-necro-damage,#mdNecroHUD .md-necro-rot,#mdNecroHUD .md-necro-life{
+ position:absolute!important;left:0!important;right:0!important;width:100%!important;
+ font:700 clamp(9px,.85vw,12px)/1.3 Georgia,serif!important;
+ text-align:center!important;white-space:nowrap!important;letter-spacing:0!important;
+ color:#f5e1ba!important;text-shadow:0 2px 3px #000!important;pointer-events:none!important;
+ background:#140820d9;border:1px solid #9d64b360;border-radius:6px;padding:1px 4px;box-sizing:border-box;
+}
+#mdNecroHUD .md-necro-damage{top:100%!important;bottom:auto!important}
+#mdNecroHUD .md-necro-rot{top:calc(100% + 17px)!important;bottom:auto!important}
+#mdNecroHUD .md-necro-life{top:calc(100% + 34px)!important;bottom:auto!important}
+#mdNecroRotBadge{display:none!important}
+.md-effect-gem:has(img[src$="md-status-rot-blank.png"]){width:52px}
+.md-effect-gem:has(img[src$="md-status-rot-blank.png"]) strong{top:50%;left:50%;color:#ffe0af;text-shadow:0 1px 4px #08000d;font-size:22px}
+/* Restore the unified TEST launcher when the actual main menu is visible. */
+body:has(#moonLaunch:not(.hidden):not([hidden])) #moonTestOpen{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+body:has(#moonLaunch.hidden) #moonTestOpen{display:none!important}
+@media(max-width:850px){#mdNecroHUD .md-necro-damage,#mdNecroHUD .md-necro-rot,#mdNecroHUD .md-necro-life{font-size:9px!important}}
+</style>
 </body></html>
