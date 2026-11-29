@@ -8456,6 +8456,23 @@ const restart=document.getElementById('restartBtn'),again=document.getElementByI
       update();mdRunCheckpoint('mopsy-card-upgrade');
       return {ok:true,name:info.name,level:info.level+1,price:info.price};
     },
+    // Use the actual selected run deck for the Mopsy preview, never a two-card mock list.
+    listPreviewCardUpgrades(){
+      const live=currentRun()&&state;
+      const ids=live?[...(state.deck||[]),...(state.hand||[]),...(state.discard||[])]:[...(DECKS[chosenDeck]?.cards||[])];
+      const counts=new Map();
+      for(const id of ids){
+        const card=CARDS[id];
+        if(!card||String(card.rarity||'Common').toLowerCase()!=='common')continue;
+        counts.set(id,(counts.get(id)||0)+1);
+      }
+      return [...counts].map(([id,count])=>{
+        const card=CARDS[id];
+        return {id,name:card.name,cost:card.cost,type:card.type,count,desc:card.desc,
+          rarity:'Common',level:0,locked:false,price:50,
+          next:card.type==='Attack'?'+3 first-hit damage':'+2 Block/Healing'};
+      }).sort((a,b)=>a.name.localeCompare(b.name));
+    },
     getCoins:()=>coins,
     increaseMaxHP(amount){if(!currentRun()||!state)return {ok:false,error:'No active dungeon run.'};const gained=mdGrantMaximumHP(amount);if(gained<=0)return {ok:false,error:'Maximum HP has reached 120.'};update();mdRunCheckpoint('mopsy-vitality-purchased');return {ok:true,gained,maxHP:state.maxHP,hp:state.hp};},
     getCorruption:()=>corruption,
@@ -11072,12 +11089,15 @@ body.md-mopsy-open{overflow:hidden;}
       dialog.setAttribute('aria-label','Upgrade Common Cards');overlay.append(dialog);
     }
     const cards=session.demo?
-      ([
-       {id:'demo-skill',name:'Bone Ward',cost:1,type:'Skill',count:2,desc:'Gain 9 Block and 1 Soul.',level:0,locked:false,price:50,next:'+2 Block'},
-       {id:'demo-attack',name:'Grave Touch',cost:1,type:'Attack',count:2,desc:'Deal 7 damage. Gain 1 Soul.',level:0,locked:false,price:50,next:'+3 first-hit damage'}].map(c=>{c.level=session.demo.cardLevels?.[c.id]||0;c.price=c.level===0?50:c.level===1?100:0;return c;}))
-      :window.MDMopsyBridge?.listCardUpgrades?.()||[];
+      (window.MDMopsyBridge?.listPreviewCardUpgrades?.()||[]).map(c=>{
+        c.level=session.demo.cardLevels?.[c.id]||0;
+        c.price=c.level===0?50:c.level===1?100:0;
+        c.next=c.level>=2?'MAX LEVEL':c.type==='Attack'?'+ '+(3*(c.level+1))+' first-hit damage':'+ '+(2*(c.level+1))+' Block/Healing';
+        return c;
+      })
+      :(window.MDMopsyBridge?.listCardUpgrades?.()||[]).filter(c=>!c.locked);
     const title=document.createElement('h2');title.textContent='✦ Mopsy’s Card Upgrades ✦';
-    const explanation=document.createElement('p');explanation.textContent='Common cards only. Level 1: 50 coins · Level 2: 100 coins. An upgrade applies to all copies of that card name in your current run.';
+    const explanation=document.createElement('p');explanation.textContent=(session.demo?'TEST PREVIEW · Common cards from your active run deck (or your selected Grimoire starter deck). No real coins or cards are changed. ':'')+'Common cards only. Level 1: 50 coins · Level 2: 100 coins. An upgrade applies to all copies of that card name in your current run.';
     const balanceDisplay=document.createElement('p');balanceDisplay.className='md-upgrade-coins';balanceDisplay.textContent='Moon Coins: '+money();
     const close=document.createElement('button');close.type='button';close.className='md-upgrade-close';close.textContent='RETURN TO SHOP';close.addEventListener('click',()=>{dialog.hidden=true;refresh();});
     const grid=document.createElement('div');grid.className='md-upgrade-grid';
