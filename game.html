@@ -17388,5 +17388,207 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
 </script>
+<style id="md-coop-test-ui">
+#mdCoopOverlay[hidden]{display:none!important}
+#mdCoopOverlay{position:fixed;inset:0;z-index:1000400;padding:16px;background:rgba(5,2,15,.93);backdrop-filter:blur(7px);display:grid;place-items:center;overflow:auto;color:#ffedcf;font-family:Georgia,serif}
+#mdCoopPanel{box-sizing:border-box;width:min(100%,900px);max-height:94dvh;overflow:auto;padding:clamp(15px,3vw,28px);border:2px solid #e7b76a;border-radius:20px;background:linear-gradient(145deg,#301247,#140c27 75%);box-shadow:0 0 55px #a44bdf66,0 14px 55px #0008}
+.md-coop-header{display:flex;justify-content:space-between;gap:12px;align-items:start}.md-coop-header h2{color:#ffe0a8;font:700 clamp(22px,3vw,34px) Cinzel,Georgia,serif;margin:0}.md-coop-header p{margin:8px 0 0;color:#e5c9ef;font:13px/1.5 system-ui,sans-serif}
+#mdCoopPanel button,#mdCoopPanel select,#mdCoopPanel input{font:inherit}
+#mdCoopPanel button{cursor:pointer;background:linear-gradient(#6a307c,#371a52);border:1px solid #d4a872;color:#ffedd0;border-radius:9px;padding:10px 14px;min-height:42px}
+#mdCoopPanel button:hover:not(:disabled){filter:brightness(1.17)}#mdCoopPanel button:disabled{opacity:.48;cursor:not-allowed}
+#mdCoopPanel #mdCoopClose{min-width:80px;background:#2c173c}
+.md-coop-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.md-coop-fields label{display:flex;flex-direction:column;gap:6px;color:#eddaec;font-size:13px}
+.md-coop-fields select,.md-coop-fields input{min-height:42px;max-width:100%;min-width:0;background:#130a25;border:1px solid #aa7cc2;color:#fff4dc;border-radius:8px;padding:9px 11px}
+.md-coop-join{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#mdCoopCodeInput{text-transform:uppercase;letter-spacing:2px;max-width:140px}
+.md-coop-divider{border:0;border-top:1px solid #865b91;margin:18px 0}
+#mdCoopMessage{font:13px/1.45 system-ui,sans-serif;min-height:20px;color:#ffd295;margin:10px 0}
+.md-coop-roomhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+.md-coop-roomhead strong{font:700 19px Cinzel,Georgia,serif;color:#ffe0a5}
+.md-coop-players{display:grid;grid-template-columns:1fr 1fr;gap:10px}.md-coop-player{border:1px solid #926db2;border-radius:12px;background:#201034;padding:13px;display:flex;flex-direction:column;gap:5px;font:13px/1.5 system-ui,sans-serif}
+.md-coop-player strong{color:#fff0b6;font:700 16px Georgia,serif}.md-coop-player.me{border-color:#e3bd7a}
+.md-coop-enemy{padding:15px;border:1px solid #d69a84;border-radius:12px;background:#2a1128;text-align:center;margin:15px 0}
+.md-coop-hp-track{height:15px;border-radius:20px;background:#120917;border:1px solid #c68293;overflow:hidden;margin-top:8px}.md-coop-hp-fill{height:100%;background:linear-gradient(90deg,#ae265b,#f15f90);transition:width .2s}
+.md-coop-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.md-coop-actions button{display:flex;flex-direction:column;align-items:start;gap:3px;text-align:left}.md-coop-actions small{color:#d9c4eb;font:11px system-ui,sans-serif}
+.md-coop-log{margin:12px 0 0;padding:12px 15px;border-radius:9px;background:#120a24;color:#decbe9;max-height:125px;overflow:auto;font:12px/1.65 system-ui,sans-serif;white-space:pre-line}
+.md-coop-footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+@media(max-width:550px){#mdCoopOverlay{padding:5px}#mdCoopPanel{max-height:98dvh;padding:12px}.md-coop-fields{grid-template-columns:1fr;gap:8px}.md-coop-players{gap:5px}.md-coop-player{padding:8px;font-size:11px}.md-coop-actions{gap:6px}.md-coop-actions button{padding:8px!important;font-size:12px}}
+</style>
+<div id="mdCoopOverlay" hidden role="dialog" aria-modal="true" aria-label="Moonlight Duel Cooperative Test">
+<section id="mdCoopPanel">
+ <div class="md-coop-header"><div><h2>☾ Moonlight Duel · Co-op TEST</h2><p>Invite one other signed-in player. Play together against the Moonbound Training Colossus. This prototype does not change your dungeon or cloud saves.</p></div><button id="mdCoopClose" type="button">Close ✕</button></div>
+ <p id="mdCoopMessage" role="status" aria-live="polite"></p>
+ <div id="mdCoopSetup">
+  <div class="md-coop-fields"><label>Sorcerer<select id="mdCoopHero"><option value="isa">Isa — Moonlight Healer</option><option value="rei">Rei — Eternal Archmage</option></select></label>
+  <label>Grimoire (lobby identity for v1)<select id="mdCoopGrimoire"><option value="venom">Poison</option><option value="tidal">Tidal</option><option value="chaos">Chaos</option><option value="beastmaster">Beastmaster</option><option value="ranger">Ranger</option><option value="necronomicon">Necronomicon</option></select></label></div>
+  <button id="mdCoopCreate" type="button">✦ Create Private Lobby</button>
+  <hr class="md-coop-divider"/><div class="md-coop-join"><input id="mdCoopCodeInput" maxlength="6" placeholder="6-digit code" aria-label="Invite code"/><button id="mdCoopJoin" type="button">Join Friend</button></div>
+  <p style="font:12px/1.5 system-ui,sans-serif;color:#cebeda">Sign in first using the existing ☁ Cloud Saves account. Both players must open the same public GitHub Pages game. Run the separate Co-op SQL setup once in Supabase.</p>
+ </div>
+ <div id="mdCoopGame" hidden>
+   <div class="md-coop-roomhead"><strong>Room <span id="mdCoopCode">------</span></strong><div><button id="mdCoopCopy" type="button">Copy Code</button> <span id="mdCoopStatus"></span></div></div>
+   <div class="md-coop-arena" id="mdCoopArena">
+    <div class="md-coop-fighters">
+      <figure class="md-coop-fighter"><img id="mdCoopHostSprite" alt="First sorcerer model" src="272d99279be921882cc0d67a.webp"><figcaption id="mdCoopHostName">Isa</figcaption></figure>
+      <figure class="md-coop-fighter"><img id="mdCoopGuestSprite" alt="Second sorcerer model" src="5e7a1dbdcb4293af02dc958b.webp"><figcaption id="mdCoopGuestName">Rei</figcaption></figure>
+      <div class="md-coop-enemy-figure"><span class="md-coop-enemy-sigil">☾</span><strong>MOONBOUND COLOSSUS</strong></div>
+    </div>
+   </div>
+   <div class="md-coop-players"><div class="md-coop-player" id="mdCoopHost"></div><div class="md-coop-player" id="mdCoopGuest"></div></div>
+   <div class="md-coop-enemy"><strong>⚔ Moonbound Training Colossus</strong><div id="mdCoopEnemyText">260 / 260 HP</div><div class="md-coop-hp-track"><div class="md-coop-hp-fill" id="mdCoopEnemyFill"></div></div><div id="mdCoopIntent" class="md-coop-intent" aria-live="polite">Enemy intent will appear here</div></div>
+   <div id="mdCoopTurn">Waiting for second player...</div>
+   <div class="md-coop-target"><label for="mdCoopAllyTarget">Spell target</label><select id="mdCoopAllyTarget"><option value="self">Yourself</option><option value="ally">Teammate</option></select><span>Heal and Guard can target either sorcerer. The selected target is validated by Supabase.</span></div>
+   <div id="mdCoopCards" class="md-coop-actions">
+     <button data-coop-action="strike" type="button"><strong>⚔ Strike — 1 Mana</strong><small>10 enemy damage</small></button>
+     <button data-coop-action="guard" type="button"><strong>◇ Guard — 1 Mana</strong><small>Give 11 Block to selected ally</small></button>
+     <button data-coop-action="heal" type="button"><strong>✚ Mend — 2 Mana</strong><small>Restore up to 13 HP to selected ally</small></button>
+     <button data-coop-action="arcane" type="button"><strong>✦ Arcane Burst — 2 Mana</strong><small>22 enemy damage</small></button>
+   </div><div class="md-coop-footer"><button id="mdCoopStart" type="button">Start Co-op Battle</button><button id="mdCoopReady" type="button">End My Turn</button><button id="mdCoopLeave" type="button">Close Room</button></div>
+   <div id="mdCoopLog" class="md-coop-log"></div>
+ </div>
+</section>
+</div>
+<script id="md-coop-test-controller">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const projectUrl='https://cukkagdnevqkvrvyqyug.supabase.co';
+const publicKey='sb_publishable_90VsruP1xmVSLM0gn_jNxw_W_lqbzue';
+let client=null,me=null,room=null,code=null,channel=null,poll=null,working=false;
+function msg(t){$('mdCoopMessage').textContent=t||'';}
+async function sdk(){if(window.supabase?.createClient)return;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';s.onload=resolve;s.onerror=()=>reject(new Error('Cannot load Supabase SDK'));document.head.appendChild(s);});}
+async function session(){await sdk();if(!client)client=window.supabase.createClient(projectUrl,publicKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data,error}=await client.auth.getUser();if(error)throw error;me=data?.user||null;if(!me)throw new Error('Please sign in via ☁ Cloud Saves first.');}
+function closeChannel(){if(channel&&client)client.removeChannel(channel);channel=null;if(poll)clearInterval(poll);poll=null;}
+function viewPlayers(){if(!room||!me)return;const player=(id,el,label)=>{const info=id?room.players?.[id]:null;el.classList.toggle('me',id===me.id);if(!info){el.textContent=label+' · Waiting for friend';return;}const ready=room.ready?.[id];el.replaceChildren();const title=document.createElement('strong');title.textContent=(id===me.id?'You · ':'')+(info.hero==='rei'?'Rei':'Isa')+' · '+(info.grimoire||'Grimoire');const stat=document.createElement('span');stat.textContent=`HP ${info.hp}/${info.maxHp} · Block ${info.block} · Mana ${info.mana}/${info.maxMana}`;const status=document.createElement('span');status.textContent=ready?'✓ Ended turn':'Ready to act';el.append(title,stat,status);};player(room.host_id,$('mdCoopHost'),'Host');player(room.guest_id,$('mdCoopGuest'),'Guest');
+ const avatars=[['mdCoopHostSprite','mdCoopHostName',room.host_id],['mdCoopGuestSprite','mdCoopGuestName',room.guest_id]];
+ avatars.forEach(([sprite,name,id])=>{const hero=room.players?.[id]?.hero||'isa';const img=$(sprite);if(img){img.src=hero==='rei'?'5e7a1dbdcb4293af02dc958b.webp':'272d99279be921882cc0d67a.webp';img.alt=hero==='rei'?'Rei, Eternal Archmage':'Isa, Moonlight Healer';img.style.opacity=id?'1':'.25';}if($(name))$(name).textContent=id?(hero==='rei'?'REI':'ISA'):'WAITING';});} 
+function draw(){if(!room)return;$('mdCoopSetup').hidden=true;$('mdCoopGame').hidden=false;$('mdCoopCode').textContent=room.code;$('mdCoopStatus').textContent=room.status.toUpperCase();viewPlayers();$('mdCoopEnemyText').textContent=`${room.enemy_hp} / ${room.enemy_max_hp} HP · Turn ${room.turn_number}`;$('mdCoopEnemyFill').style.width=(100*room.enemy_hp/Math.max(1,room.enemy_max_hp))+'%';const h=room.players?.[room.host_id],g=room.players?.[room.guest_id];
+ const focused=room.turn_number%4===1?'host':room.turn_number%4===3?'guest':'both';
+ const base=9+Math.min(8,Math.floor(room.turn_number/3));
+ const intentText=room.enemy_intent?.label || (room.turn_number%4===1?`FOCUSED STRIKE · ${(h?.hero==='rei'?'REI':'ISA')} · ${base+5} damage`:room.turn_number%4===2?`SWEEPING ARC · ${base} damage EACH`:room.turn_number%4===3?`FOCUSED STRIKE · ${(g?.hero==='rei'?'REI':'ISA')} · ${base+5} damage`:`MOONFALL · ${base+3} damage EACH`);
+ $('mdCoopIntent').textContent=room.status==='battle'?'ENEMY INTENT · '+intentText:'Enemy intent appears when the battle begins';const meP=room.players?.[me?.id];const ready=room.ready?.[me?.id];const active=room.status==='battle'&&meP&&meP.hp>0&&!ready;
+$('mdCoopCards').querySelectorAll('[data-coop-action]').forEach(b=>{const cost=['heal','arcane'].includes(b.dataset.coopAction)?2:1;b.disabled=working||!active||meP.mana<cost;});$('mdCoopReady').hidden=room.status!=='battle';$('mdCoopReady').disabled=working||!active;$('mdCoopStart').hidden=!(room.status==='lobby'&&me.id===room.host_id);$('mdCoopStart').disabled=working||!room.guest_id;
+$('mdCoopTurn').textContent=room.status==='lobby'?'Waiting for both sorcerers to join…':room.status==='battle'?(ready?'Waiting for your teammate to end their turn…':`Your turn! ${meP?.mana??0} Mana available. Both players can act simultaneously.`):room.status==='victory'?'VICTORY! Training complete.':room.status==='defeat'?'DEFEAT! Both sorcerers fell.':'This lobby has closed.';
+$('mdCoopLog').textContent=Array.isArray(room.battle_log)?room.battle_log.slice().reverse().join('\n'):'';}
+async function update(){if(!client||!code||working)return;const {data,error}=await client.from('moonlight_coop_rooms').select('*').eq('code',code).maybeSingle();if(error){msg(error.message);return;}if(data){room=data;draw();}else msg('Room no longer accessible.');}
+async function watch(){closeChannel();channel=client.channel('moonlight-coop-'+code).on('postgres_changes',{event:'UPDATE',schema:'public',table:'moonlight_coop_rooms',filter:'code=eq.'+code},payload=>{if(payload.new?.code===code){room=payload.new;draw();}}).subscribe();poll=setInterval(update,2500);}
+async function call(fn,args){if(working)return;working=true;msg('');try{await session();const {data,error}=await client.rpc(fn,args);if(error)throw error;if(data){room=data;code=data.code;draw();if(!channel)await watch();}else await update();}catch(e){msg(e?.message||String(e));}finally{working=false;draw();}}
+async function open(){const o=$('mdCoopOverlay');o.hidden=false;try{await session();msg('Signed in. Create a lobby or join with a code.');if(code)await update();}catch(e){msg(e.message||String(e));}}
+function close(){closeChannel();$('mdCoopOverlay').hidden=true;}
+function init(){const parent=$('moonTestGrid');if(!parent||$('mdCoopTestEntry'))return;const b=document.createElement('button');b.id='mdCoopTestEntry';b.type='button';b.innerHTML='☾ CO-OP DUEL COMBAT TEST<small>Two visible sorcerers · Ally healing · Focused/sweeping attacks</small>';parent.prepend(b);b.addEventListener('click',()=>{document.getElementById('moonTestMenu')?.classList.add('hidden');open();});$('mdCoopClose').addEventListener('click',close);$('mdCoopCreate').addEventListener('click',()=>call('md_coop_create',{p_hero:$('mdCoopHero').value,p_grimoire:$('mdCoopGrimoire').value}));$('mdCoopJoin').addEventListener('click',()=>{const c=$('mdCoopCodeInput').value.trim().toUpperCase();if(!/^[A-F0-9]{6}$/.test(c)){msg('Enter the 6-character lobby code.');return;}call('md_coop_join',{p_code:c,p_hero:$('mdCoopHero').value,p_grimoire:$('mdCoopGrimoire').value});});$('mdCoopStart').addEventListener('click',()=>call('md_coop_action_v2',{p_code:code,p_action:'start',p_target:'self'}));$('mdCoopReady').addEventListener('click',()=>call('md_coop_action_v2',{p_code:code,p_action:'ready',p_target:'self'}));$('mdCoopCards').addEventListener('click',e=>{const b=e.target.closest('[data-coop-action]');if(b)call('md_coop_action_v2',{p_code:code,p_action:b.dataset.coopAction,p_target:$('mdCoopAllyTarget').value});});$('mdCoopLeave').addEventListener('click',()=>{if(confirm('Close this co-op room for both players?'))call('md_coop_action_v2',{p_code:code,p_action:'leave',p_target:'self'});});$('mdCoopCopy').addEventListener('click',()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(code).then(()=>msg('Lobby code copied')).catch(()=>msg('Copy code: '+code));else msg('Share this code: '+code);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+<style id="md-coop-full-duel-arena-v2">
+.md-coop-arena{position:relative;min-height:245px;border:1px solid #b58bdb;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#6040909a,#24143fe8 60%,#0d081c),url("12f4492cceb80d3d5d254ea6.webp") center/cover;margin:12px 0}
+.md-coop-fighters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:end;height:250px;padding:9px}
+.md-coop-fighter{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:225px;min-width:0}
+.md-coop-fighter img{width:100%;height:195px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 12px #c76cff88);image-rendering:auto}
+.md-coop-fighter figcaption{color:#ffeac0;font:700 12px Cinzel,Georgia,serif;text-shadow:0 2px 5px #000}
+.md-coop-enemy-figure{align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;color:#ffcedf;text-align:center;font:700 11px Cinzel,serif;text-shadow:0 0 8px #000}
+.md-coop-enemy-sigil{font-size:70px;color:#ffb5ea;text-shadow:0 0 15px #d843e5}
+.md-coop-target{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid #9475b5;border-radius:10px;background:#1a0e30}
+.md-coop-target label{color:#fce1ad;font:700 14px Cinzel,Georgia,serif}
+.md-coop-target select{background:#2b1645;border:1px solid #cca76c;color:#fff0dc;border-radius:7px;padding:9px;min-height:39px}
+.md-coop-target span{color:#cebada;font:11px system-ui;flex:1 1 190px}
+.md-coop-intent{color:#ffdc9f;font:700 13px Cinzel,serif;margin-top:8px;white-space:normal}
+@media(max-width:550px){.md-coop-arena{min-height:168px}.md-coop-fighters{height:165px}.md-coop-fighter{height:155px}.md-coop-fighter img{height:135px}.md-coop-enemy-sigil{font-size:50px}.md-coop-enemy-figure{font-size:8px}}
+</style><style id="md-full-coop-dungeon-style">#mdCoopDungeonOverlay[hidden],#mdCoopDungeonBattle[hidden],#mdCoopDungeonAdvance[hidden],#mdCoopDungeonStart[hidden],#mdCoopDungeonReady[hidden]{display:none!important}
+#mdCoopDungeonOverlay{position:fixed;inset:0;z-index:1100500;background:#080318ed;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;color:#fff1d9;font-family:Georgia,serif}
+#mdCoopDungeonPanel{width:min(1200px,100%);max-height:95dvh;overflow:auto;box-sizing:border-box;background:linear-gradient(145deg,#301149,#130824 70%);border:2px solid #eec27b;border-radius:17px;box-shadow:0 10px 60px #000b;padding:18px}
+#mdCoopDungeonPanel header{display:flex;align-items:start;justify-content:space-between;gap:18px}#mdCoopDungeonPanel h2{font:700 clamp(21px,3vw,34px)/1.2 Cinzel,Georgia,serif;color:#ffe3a4;margin:0}#mdCoopDungeonPanel p{line-height:1.35;font-size:13px;color:#dbbedf}
+#mdCoopDungeonPanel button,#mdCoopDungeonPanel select,#mdCoopDungeonPanel input{background:#38184e;border:1px solid #d8a56a;border-radius:8px;color:#ffe7b7;padding:9px 12px;font:700 13px Georgia,serif;cursor:pointer}
+#mdCoopDungeonPanel button:hover:not(:disabled){background:#63317d}#mdCoopDungeonPanel button:disabled{opacity:.42;cursor:not-allowed}
+#mdCoopDungeonMessage{color:#ffce9c!important;min-height:16px}#mdCoopDungeonPanel label{display:flex;flex-direction:column;gap:5px;font:600 12px Georgia,serif;color:#e8cefb}
+.md-coop-dungeon-tools{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:10px 0}#mdCoopDungeonJoinCode{width:145px}#mdCoopDungeonCode{color:#fff;font-size:21px;letter-spacing:3px}
+.md-coop-dungeon-room{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.md-coop-dungeon-battle{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:15px;background:radial-gradient(ellipse at 50% 40%,#4f2771,#110721 75%);border:1px solid #76579e;border-radius:14px;padding:10px}
+.md-coop-dungeon-models{display:flex;justify-content:space-evenly;align-items:end;min-width:0;gap:12px}.md-coop-dungeon-model{width:44%;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+.md-coop-dungeon-model img{height:clamp(155px,30dvh,310px);width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 9px #090314)}.md-coop-dungeon-model strong{font:700 16px Cinzel,serif;color:#ffe5a0}
+.md-coop-dungeon-model small{font:11px system-ui;color:#f4dffb}.md-coop-dungeon-foe{display:flex;flex-direction:column;gap:12px;justify-content:center;align-items:center;text-align:center}
+#mdCoopDungeonEnemyName{font:700 clamp(16px,2vw,24px) Cinzel,serif;color:#ffe2a0}.md-coop-dungeon-hp{width:90%;height:14px;background:#300b26;border:1px solid #e2a878;border-radius:20px;overflow:hidden}.md-coop-dungeon-hp>div{background:#dc386e;height:100%;width:100%;transition:width .3s}
+#mdCoopDungeonIntent{color:#ffddb3;font:700 13px/1.3 Cinzel,serif;text-align:center}#mdCoopDungeonTurn{font-weight:700;color:#ffd999!important}
+.md-coop-dungeon-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
+#mdCoopDungeonPanel .md-coop-dungeon-card{min-height:136px;display:flex;flex-direction:column;gap:10px;text-align:left;background:linear-gradient(#562771,#241333);border:1px solid #cf9b73}
+.md-coop-dungeon-card b{font:700 15px Cinzel,serif;color:#ffdf99}.md-coop-dungeon-card span{font:700 11px Georgia,serif;color:#dcb2f0}.md-coop-dungeon-card small{font:12px/1.3 system-ui;color:#fff0df}
+#mdCoopDungeonLog{white-space:pre-wrap;background:#0c071acc;padding:12px;color:#ebd5ff;font:12px/1.5 system-ui;max-height:115px;overflow:auto;border-radius:9px}
+@media(max-width:650px){#mdCoopDungeonPanel{padding:10px;max-height:98dvh}.md-coop-dungeon-battle{grid-template-columns:1fr}.md-coop-dungeon-model img{height:170px}.md-coop-dungeon-hand{grid-template-columns:repeat(2,minmax(0,1fr))}#mdCoopDungeonPanel .md-coop-dungeon-card{min-height:115px;padding:7px}}
+#mdCoopDungeonRewards[hidden]{display:none!important}#mdCoopDungeonRewards{margin:12px 0;padding:12px;border:1px solid #cfa86f;border-radius:10px;background:#20102f}
+.md-coop-dungeon-rewardcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-top:12px}
+#mdCoopDungeonRewards button{display:flex;flex-direction:column;gap:6px;min-height:80px;text-align:left}#mdCoopDungeonRewards small{font:11px/1.3 system-ui;color:#ead1f6}
+</style>
+<script id="md-full-coop-dungeon-controller">(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const PROJECT='https://cukkagdnevqkvrvyqyug.supabase.co';
+const PUB='sb_publishable_90VsruP1xmVSLM0gn_jNxw_W_lqbzue';
+const H='272d99279be921882cc0d67a.webp', R='5e7a1dbdcb4293af02dc958b.webp';
+let sb,me,room,code,channel,ticker,busy=false,cardCatalog={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function note(message){$('mdCoopDungeonMessage').textContent=message||'';}
+async function auth(){
+ if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';e.onload=resolve;e.onerror=()=>reject(Error('Supabase SDK unavailable'));document.head.appendChild(e)});
+ if(!sb)sb=window.supabase.createClient(PROJECT,PUB,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data,error}=await sb.auth.getUser();if(error)throw error;
+ me=data?.user;if(!me)throw Error('Sign in using ☁ Cloud Saves first.');
+ if(!Object.keys(cardCatalog).length){const {data:cards,error:e}=await sb.from('md_coop_card_catalog').select('*');if(e)throw e;cards.forEach(c=>{cardCatalog[c.id]=c})}
+}
+function stopWatch(){if(ticker)clearInterval(ticker);ticker=null;if(sb&&channel)sb.removeChannel(channel);channel=null}
+async function refresh(){if(!sb||!code||busy)return;const {data,error}=await sb.from('moonlight_coop_rooms').select('*').eq('code',code).maybeSingle();if(error){note(error.message);return;}if(data){room=data;draw()}else note('Room no longer available');}
+function watch(){stopWatch();channel=sb.channel('coop-dungeon-'+code).on('postgres_changes',{event:'UPDATE',schema:'public',table:'moonlight_coop_rooms',filter:'code=eq.'+code},payload=>{if(payload.new?.code===code){room=payload.new;draw()}}).subscribe();ticker=setInterval(refresh,2400)}
+async function call(fn,args){if(busy)return;busy=true;note('');try{await auth();const {data,error}=await sb.rpc(fn,args);if(error)throw error;room=data;code=data.code;try{localStorage.setItem('md_coop_dungeon_last_code',code)}catch(_){}draw();if(!ticker)watch();}catch(e){note(e?.message||String(e))}finally{busy=false;draw()}}
+function intent(d){const turn=Number(d.turn||1),host=room.players?.[room.host_id],guest=room.players?.[room.guest_id];let mult=d.act===1?1+Math.min(.25,(d.room-1)*.05):d.act===2?1.2+Math.min(.35,(d.room-1)*.06):1.5+Math.min(.35,(d.room-1)*.06);
+ const raw=Math.ceil((8+Math.min(12,d.room*2)+(d.kind==='boss'?9:d.kind==='miniboss'?5:0))*mult*(d.weak?0.75:1));
+ const mode=turn%4;return mode===1?`FOCUSED · ${host?.hero==='rei'?'REI':'ISA'} · ${raw} DMG`:mode===3?`FOCUSED · ${guest?.hero==='rei'?'REI':'ISA'} · ${raw} DMG`:`SWEEP BOTH SORCERERS · ${raw} DMG EACH`;
+}
+function draw(){if(!$('mdCoopDungeonOverlay')||!room||!me)return;
+ const d=room.dungeon||{},active=Boolean(d.status),my=room.players?.[me.id]||{},ready=d.ready?.[me.id];
+ $('mdCoopDungeonLobby').hidden=false;
+ $('mdCoopDungeonBattle').hidden=!active;
+ $('mdCoopDungeonCode').textContent=room.code;
+ $('mdCoopDungeonStatus').textContent=active?`${d.status?.toUpperCase()} · ACT ${d.act||1} · ROOM ${d.room||1} / 6`:'LOBBY · Waiting for partner';
+ $('mdCoopDungeonStart').hidden=active||room.host_id!==me.id;
+ $('mdCoopDungeonStart').disabled=busy||!room.guest_id;
+ $('mdCoopDungeonLobbyDesc').textContent=room.guest_id?'Both players connected. The host can launch the dungeon.':'Send the code to your teammate. Both players must sign in.';
+ if(!active)return;
+ const combat=d.status==='battle',playerCanAct=combat&&!ready&&my.hp>0;
+ $('mdCoopDungeonEnemyName').textContent=d.enemy_name||'Encounter';
+ $('mdCoopDungeonEnemyStats').textContent=`${d.enemy_hp??0}/${d.enemy_max??0} HP · Poison ${d.poison||0} · Rot ${d.rot||0} · Weak ${d.weak||0}`;
+ $('mdCoopDungeonHpFill').style.width=`${Math.max(0,100*(d.enemy_hp||0)/Math.max(1,d.enemy_max||1))}%`;
+ $('mdCoopDungeonIntent').textContent=combat?'ENEMY INTENT · '+intent(d):d.status==='rewards'?'VICTORY · Claim your rewards':d.status==='complete'?'DUNGEON COMPLETE':d.status==='defeat'?'PARTY DEFEATED':'Waiting';
+ $('mdCoopDungeonTurn').textContent=combat?`TURN ${d.turn} · ${ready?'Waiting for your teammate to end their turn':`Your turn — ${my.mana} Mana`}`:d.status==='rewards'?'Both sorcerers receive +8 HP after advancing. Host chooses the next room.':d.status==='complete'?'All three Acts cleared!':d.status==='defeat'?'Both sorcerers fell.':' '; 
+ const model=id=>{const p=id&&room.players?.[id];return `<div class="md-coop-dungeon-model ${id===me.id?'self':''}"><img src="${p?.hero==='rei'?R:H}" alt="${p?.hero==='rei'?'Rei':'Isa'}"/><strong>${p?(p.hero==='rei'?'REI':'ISA'):'WAITING'}</strong><small>${p?`HP ${p.hp}/${p.maxHp} · Block ${p.block} · Mana ${p.mana}`:'Invite a friend'}</small><small>${p?`${p.grimoire} · ${p.thralls||0} Thralls · ${p.souls||0} Souls`:''}</small></div>`};
+ $('mdCoopDungeonPlayers').innerHTML=model(room.host_id)+model(room.guest_id);
+ const hand=Array.isArray(my.hand)?my.hand:[];
+ $('mdCoopDungeonHand').innerHTML=hand.map((id,i)=>{const c=cardCatalog[id];if(!c)return '';return `<button type="button" class="md-coop-dungeon-card" data-card="${esc(id)}" ${!playerCanAct||busy||my.mana<c.cost?'disabled':''}><b>${esc(c.name)}</b><span>${esc(c.kind.toUpperCase())} · ${c.cost} Mana</span><small>${esc(c.description)}</small></button>`}).join('')||'<p>No cards in hand. End Turn to draw two.</p>';
+ $('mdCoopDungeonReady').disabled=busy||!playerCanAct;
+ $('mdCoopDungeonReady').hidden=!combat;
+ const rewardBox=$('mdCoopDungeonRewards');rewardBox.hidden=d.status!=='rewards';
+ if(d.status==='rewards'){const claimed=d.loot_claimed?.[me.id];rewardBox.innerHTML=claimed?'<strong>Loot claimed. Waiting for your teammate.</strong>':`<strong>CHOOSE ONE LOOT CARD</strong><div class="md-coop-dungeon-rewardcards">${Object.values(cardCatalog).filter(c=>c.grimoire===my.grimoire).slice(0,8).map(c=>`<button type="button" data-reward="${esc(c.id)}"><b>${esc(c.name)}</b><small>${esc(c.description)}</small></button>`).join('')}</div>`;}
+ $('mdCoopDungeonAdvance').hidden=d.status!=='rewards';
+ $('mdCoopDungeonAdvance').disabled=busy||me.id!==room.host_id;
+ $('mdCoopDungeonLog').textContent=(Array.isArray(d.log)?d.log:[]).slice(-12).join('\n');
+ $('mdCoopDungeonSaveInfo').textContent='Shared progress is saved in Supabase after every card play, turn, and room. Your solo cloud saves remain separate.';
+}
+async function open(){ $('mdCoopDungeonOverlay').hidden=false;try{await auth();note('Signed in as '+me.email+'. Create a lobby or enter a code.');if(!code)try{code=localStorage.getItem('md_coop_dungeon_last_code')||null}catch(_){}if(code){await refresh();if(room&&!ticker)watch()}}catch(e){note(e?.message||String(e))}}
+function close(){$('mdCoopDungeonOverlay').hidden=true;stopWatch()}
+function inject(){if($('mdCoopDungeonOverlay'))return;
+ const markup=`<div id="mdCoopDungeonOverlay" hidden role="dialog" aria-modal="true" aria-label="Two-player co-op dungeon"><section id="mdCoopDungeonPanel"><header><div><h2>☾ CO-OP DUNGEON · TEST</h2><p>Two sorcerers. Shared enemies. Separate decks. Three connected Acts.</p></div><button id="mdCoopDungeonClose" type="button">CLOSE ✕</button></header><p id="mdCoopDungeonMessage" role="status"></p><div id="mdCoopDungeonLobby"><div class="md-coop-dungeon-tools"><label>Character<select id="mdCoopDungeonHero"><option value="isa">Isa</option><option value="rei">Rei</option></select></label><label>Grimoire<select id="mdCoopDungeonGrimoire"><option value="venom">Poison</option><option value="tidal">Tidal</option><option value="chaos">Chaos</option><option value="beastmaster">Beastmaster</option><option value="ranger">Ranger</option><option value="necronomicon">Necronomicon</option></select></label></div><div class="md-coop-dungeon-tools"><button id="mdCoopDungeonCreate" type="button">CREATE LOBBY</button><input id="mdCoopDungeonJoinCode" placeholder="6-character code" maxlength="6"/><button id="mdCoopDungeonJoin" type="button">JOIN LOBBY</button></div><div class="md-coop-dungeon-room"><strong>ROOM CODE <span id="mdCoopDungeonCode">------</span></strong><button id="mdCoopDungeonCopy" type="button">COPY</button><span id="mdCoopDungeonStatus">LOBBY</span></div><p id="mdCoopDungeonLobbyDesc">Sign in through Cloud Saves, then create or join a private lobby.</p><button id="mdCoopDungeonStart" type="button">START CO-OP DUNGEON</button></div><section id="mdCoopDungeonBattle" hidden><div class="md-coop-dungeon-battle"><div class="md-coop-dungeon-models" id="mdCoopDungeonPlayers"></div><div class="md-coop-dungeon-foe"><strong id="mdCoopDungeonEnemyName">ENEMY</strong><div id="mdCoopDungeonEnemyStats"></div><div class="md-coop-dungeon-hp"><div id="mdCoopDungeonHpFill"></div></div><div id="mdCoopDungeonIntent"></div></div></div><p id="mdCoopDungeonTurn"></p><div class="md-coop-dungeon-tools"><label>Healing / Block target<select id="mdCoopDungeonTarget"><option value="self">Yourself</option><option value="ally">Teammate</option></select></label><button id="mdCoopDungeonReady" type="button">END MY TURN</button><button id="mdCoopDungeonAdvance" type="button" hidden>CONTINUE TO NEXT ROOM</button></div><div id="mdCoopDungeonRewards" hidden></div><div id="mdCoopDungeonHand" class="md-coop-dungeon-hand"></div><pre id="mdCoopDungeonLog"></pre><p id="mdCoopDungeonSaveInfo"></p></section></section></div>`;
+ document.body.insertAdjacentHTML('beforeend',markup);
+ $('mdCoopDungeonClose').onclick=close;
+ $('mdCoopDungeonCreate').onclick=()=>call('md_coop_create',{p_hero:$('mdCoopDungeonHero').value,p_grimoire:$('mdCoopDungeonGrimoire').value});
+ $('mdCoopDungeonJoin').onclick=()=>{const v=$('mdCoopDungeonJoinCode').value.trim().toUpperCase();if(!/^[A-F0-9]{6}$/.test(v))return note('Enter a valid six-character code');call('md_coop_join',{p_code:v,p_hero:$('mdCoopDungeonHero').value,p_grimoire:$('mdCoopDungeonGrimoire').value})};
+ $('mdCoopDungeonStart').onclick=()=>call('md_coop_dungeon_action',{p_code:code,p_action:'start'});
+ $('mdCoopDungeonRewards').onclick=e=>{const b=e.target.closest('[data-reward]');if(b)call('md_coop_dungeon_action',{p_code:code,p_action:'claim',p_card:b.dataset.reward})};
+ $('mdCoopDungeonReady').onclick=()=>call('md_coop_dungeon_action',{p_code:code,p_action:'ready'});
+ $('mdCoopDungeonAdvance').onclick=()=>call('md_coop_dungeon_action',{p_code:code,p_action:'advance'});
+ $('mdCoopDungeonHand').onclick=e=>{const b=e.target.closest('[data-card]');if(b)call('md_coop_dungeon_action',{p_code:code,p_action:'play',p_card:b.dataset.card,p_target:$('mdCoopDungeonTarget').value})};
+ $('mdCoopDungeonCopy').onclick=()=>{if(!code)return;navigator.clipboard?.writeText(code).then(()=>note('Code copied')).catch(()=>note('Code: '+code))};
+ const menu=$('moonTestGrid');if(menu&&!$('mdCoopDungeonEntry')){const btn=document.createElement('button');btn.type='button';btn.id='mdCoopDungeonEntry';btn.innerHTML='⚔ FULL CO-OP DUNGEON · BETA<small>Private lobby · Separate hands · Ally targeting · Shared 3-Act dungeon</small>';menu.prepend(btn);btn.onclick=()=>{ $('moonTestMenu')?.classList.add('hidden');open()}};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject,{once:true});else inject();
+})();
+</script>
 </body></html>
 <!-- MEGA PATCH Act II + Act III / Velthara -->
