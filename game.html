@@ -17144,7 +17144,7 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  async function slotList(){requireAuth();const {data,error}=await client.from(TABLE).select('slot,updated_at,summary').order('slot');if(error)throw error;return data||[]}
  async function refresh(){statusView();if(!user)return;const rows=await slotList(),wrap=$('mdCloudSlots');wrap.replaceChildren();for(let n=1;n<=3;n++){const row=rows.find(v=>v.slot===n),card=make('div',undefined,'md-cloud-slot');card.append(make('strong',`Cloud Slot ${n}${activeSlot===n?' · Auto-sync ON':''}`));card.append(make('p',row?`${row.summary||'Saved journey'}\nUpdated ${new Date(row.updated_at).toLocaleString()}`:'Empty slot'));
  const actions=make('div',undefined,'md-cloud-row');const add=(label,fn)=>{const b=make('button',label);b.type='button';b.addEventListener('click',()=>run(fn));actions.append(b)};
- add(row?'Overwrite with Local Save':'Save Local Run',()=>saveSlot(n,true));if(row)add('Load on This Device',()=>loadSlot(n));if(row)add('Delete',()=>deleteSlot(n));
+ add(row?'Overwrite with Local Save':'Save Local Run',()=>saveSlot(n,true));if(row)add('Load on This Device',()=>loadSlot(n));if(row)add('Download Cloud Backup',()=>downloadCloudBackup(n));if(row)add('Delete',()=>deleteSlot(n));
  card.append(actions);wrap.append(card)} }
  async function saveSlot(slot,interactive){requireAuth();if(![1,2,3].includes(slot))throw Error('Invalid save slot.');
  // Complete pending local checkpoint if this is an active Tower run. If not safe, last valid checkpoint is used.
@@ -17168,7 +17168,7 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  let data,error;
  if(existing&& !interactive){const res=await client.from(TABLE).update(payload).eq('user_id',user.id).eq('slot',slot).eq('updated_at',existing.updated_at).select('updated_at').maybeSingle();data=res.data;error=res.error;if(!error&&!data)throw Error('Cloud slot was updated elsewhere. Auto-sync stopped.');}
  else{const res=await client.from(TABLE).upsert(payload,{onConflict:'user_id,slot'}).select('updated_at').single();data=res.data;error=res.error;}
- if(error)throw error;activeSlot=slot;lastRemoteTimestamp=data.updated_at;message(`Saved to Cloud Slot ${slot}. Auto-sync enabled for this device.`);try{await refresh()}catch(e){message(`Saved to Cloud Slot ${slot}; slot refresh failed: ${normalizeError(e)}`)}}
+ if(error)throw Error(`Cloud save/overwrite failed (${error.code||'request error'}): ${normalizeError(error)}. Your cloud slot was not intentionally cleared; check RLS INSERT and UPDATE policies.`);if(!data?.updated_at)throw Error('Cloud save returned no updated row. Confirm row permissions in Supabase; cloud status was not changed.');activeSlot=slot;lastRemoteTimestamp=data.updated_at;message(`Saved to Cloud Slot ${slot}. Auto-sync enabled for this device.`);try{await refresh()}catch(e){message(`Saved to Cloud Slot ${slot}; slot refresh failed: ${normalizeError(e)}`)}}
  async function loadSlot(slot){requireAuth();const {data,error}=await client.from(TABLE).select('save_data,updated_at,summary').eq('user_id',user.id).eq('slot',slot).single();if(error)throw error;
  let incoming=data?.save_data;
  if(incoming?.encoding==='md-json-string-v1' && typeof incoming.payload==='string'){
@@ -17185,7 +17185,43 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  try{if(existing)localStorage.setItem(BACKUP_KEY,JSON.stringify(existing));localStorage.setItem(LOCAL_KEY,JSON.stringify(incoming));}catch(e){throw Error('Unable to store downloaded cloud save locally: '+normalizeError(e))}
  // Existing autosave code initializes on page load; reload, then Continue Run.
  sessionStorage.setItem('moonlight_cloud_loaded_slot',String(slot));sessionStorage.setItem('moonlight_cloud_resume_slot',JSON.stringify({slot,updated_at:data.updated_at}));window.location.reload()}
- async function deleteSlot(slot){requireAuth();if(!confirm(`Permanently delete Cloud Slot ${slot}? Local saves on your devices will remain.`))return;const {error}=await client.from(TABLE).delete().eq('user_id',user.id).eq('slot',slot);if(error)throw error;if(activeSlot===slot)signedOut();message(`Cloud Slot ${slot} deleted.`);await refresh()}
+ async function deleteSlot(slot){
+  requireAuth();
+  if(![1,2,3].includes(slot))throw Error('Invalid slot number.');
+  if(!confirm(`Permanently delete Cloud Slot ${slot}? Your local save remains untouched. Download a Cloud Backup first if needed.`))return;
+  // Disable autosync BEFORE deleting, or an in-flight autosave can recreate this row.
+  if(activeSlot===slot)signedOut();
+  const {data,error,status}=await client.from(TABLE).delete().eq('user_id',user.id).eq('slot',slot).select('slot');
+  if(error)throw new Error(`Delete failed (${error.code||status}): ${normalizeError(error)}. Check Supabase RLS UPDATE/DELETE policies.`);
+  if(!data?.some(r=>r.slot===slot)){
+    const {data:remaining,error:checkError}=await client.from(TABLE).select('slot').eq('user_id',user.id).eq('slot',slot);
+    if(checkError)throw checkError;
+    if(remaining?.length)throw Error('Supabase did not remove Cloud Slot '+slot+'. The DELETE policy may be missing or denying access. Nothing was deleted.');
+  }
+  await refresh();
+  message(`Cloud Slot ${slot} deleted and confirmed absent. Local saves were not changed.`);
+ }
+ async function downloadCloudBackup(slot){
+  requireAuth();
+  const {data,error}=await client.from(TABLE).select('save_data,summary,updated_at').eq('user_id',user.id).eq('slot',slot).single();
+  if(error)throw error;
+  // Export the stored envelope as-is, including legacy saves, without validation or mutation.
+  const blob=new Blob([JSON.stringify({format:'moonlight-duel-cloud-backup',slot,exported_at:new Date().toISOString(),...data},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Moonlight-Duel-Cloud-Slot-${slot}-Backup.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  message('Downloaded Cloud Slot '+slot+' backup without changing the stored save.');
+ }
+ async function clearAllCloudSlots(){
+  requireAuth();
+  if(!confirm('Delete ALL THREE CLOUD SLOTS permanently? First download backups of any saves you want to keep. Local checkpoints will remain.'))return;
+  if(!confirm('Confirm deletion of every cloud save slot for this account. This cannot be undone from Supabase.'))return;
+  signedOut();
+  const {data,error,status}=await client.from(TABLE).delete().eq('user_id',user.id).in('slot',[1,2,3]).select('slot');
+  if(error)throw Error(`Clear failed (${error.code||status}): ${normalizeError(error)}`);
+  const remaining=await slotList();
+  if(remaining.length)throw Error('Supabase did not clear the slots: '+remaining.map(x=>x.slot).join(', ')+'. Please run the provided permissions repair SQL; no more deletions attempted.');
+  await refresh();message(`Cleared ${data?.length||0} cloud slots. All three verified empty; local data preserved.`);
+ }
+
  function exportLocalBackup(){
    const raw=localStorage.getItem(LOCAL_KEY)||localStorage.getItem(BACKUP_KEY);
    if(!raw)throw Error('No local checkpoint is available to export.');
@@ -17203,14 +17239,14 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  function install(){const b=make('button','☁ Cloud Saves');b.id='mdCloudButton';b.type='button';b.addEventListener('click',open);document.body.append(b);
  overlay=make('section');overlay.id='mdCloudOverlay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Moonlight Duel cloud saves');
  panel=make('div');panel.id='mdCloudPanel';
- panel.innerHTML=`<div class="md-cloud-top"><h2>☾ Cloud Saves</h2><button type="button" id="mdCloudClose">Close ✕</button></div><p>Play on another device by signing into the same account and loading one of your three cloud slots. Your browser autosave stays active.</p><div id="mdCloudSetup"><h3>Supabase Connection</h3><p class="md-cloud-muted">For testing, configure the project once here. To share a public game with players, set PROJECT_URL and PUBLISHABLE_KEY in this HTML. Never use a secret/service-role key.</p><label for="mdCloudUrl">Project URL</label><input id="mdCloudUrl" placeholder="https://YOUR-PROJECT.supabase.co" autocomplete="off"><label for="mdCloudKey">Publishable (or anon) key</label><input id="mdCloudKey" placeholder="sb_publishable_..." autocomplete="off"><div class="md-cloud-row"><button type="button" id="mdCloudConnect">Connect Project</button></div></div><div id="mdCloudLogin"><h3>Player Account</h3><label for="mdCloudEmail">Email</label><input id="mdCloudEmail" type="email" autocomplete="email"><label for="mdCloudPassword">Password</label><input id="mdCloudPassword" type="password" autocomplete="current-password"><div class="md-cloud-row"><button type="button" id="mdCloudSignIn">Sign In</button><button type="button" id="mdCloudSignUp">Create Account</button></div><p class="md-cloud-muted">New accounts may require email confirmation, depending on your Supabase Auth settings.</p></div><div id="mdCloudAccount" hidden><div class="md-cloud-row"><strong id="mdCloudAccountName"></strong><button type="button" id="mdCloudSignOut">Sign Out</button><button type="button" id="mdCloudRefresh">Refresh Slots</button></div><div id="mdCloudSlots"></div></div><h3>Local Tower Checkpoint</h3><p id="mdCloudLocal"></p><div class="md-cloud-row"><button type="button" id="mdCloudExportBackup">Download Local Backup</button></div><p id="mdCloudMessage" class="md-cloud-message" role="status" aria-live="polite"></p>`;
+ panel.innerHTML=`<div class="md-cloud-top"><h2>☾ Cloud Saves</h2><button type="button" id="mdCloudClose">Close ✕</button></div><p>Play on another device by signing into the same account and loading one of your three cloud slots. Your browser autosave stays active.</p><div id="mdCloudSetup"><h3>Supabase Connection</h3><p class="md-cloud-muted">For testing, configure the project once here. To share a public game with players, set PROJECT_URL and PUBLISHABLE_KEY in this HTML. Never use a secret/service-role key.</p><label for="mdCloudUrl">Project URL</label><input id="mdCloudUrl" placeholder="https://YOUR-PROJECT.supabase.co" autocomplete="off"><label for="mdCloudKey">Publishable (or anon) key</label><input id="mdCloudKey" placeholder="sb_publishable_..." autocomplete="off"><div class="md-cloud-row"><button type="button" id="mdCloudConnect">Connect Project</button></div></div><div id="mdCloudLogin"><h3>Player Account</h3><label for="mdCloudEmail">Email</label><input id="mdCloudEmail" type="email" autocomplete="email"><label for="mdCloudPassword">Password</label><input id="mdCloudPassword" type="password" autocomplete="current-password"><div class="md-cloud-row"><button type="button" id="mdCloudSignIn">Sign In</button><button type="button" id="mdCloudSignUp">Create Account</button></div><p class="md-cloud-muted">New accounts may require email confirmation, depending on your Supabase Auth settings.</p></div><div id="mdCloudAccount" hidden><div class="md-cloud-row"><strong id="mdCloudAccountName"></strong><button type="button" id="mdCloudSignOut">Sign Out</button><button type="button" id="mdCloudRefresh">Refresh Slots</button><button type="button" id="mdCloudClearAll">Clear All Cloud Slots</button></div><div id="mdCloudSlots"></div></div><h3>Local Tower Checkpoint</h3><p id="mdCloudLocal"></p><div class="md-cloud-row"><button type="button" id="mdCloudExportBackup">Download Local Backup</button></div><p id="mdCloudMessage" class="md-cloud-message" role="status" aria-live="polite"></p>`;
  overlay.append(panel);document.body.append(overlay);
  const c=config();$('mdCloudUrl').value=c.url;$('mdCloudKey').value=c.key;
  $('mdCloudClose').addEventListener('click',()=>{overlay.hidden=true});overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true});
  $('mdCloudConnect').addEventListener('click',()=>run(async()=>{const url=$('mdCloudUrl').value.trim(),key=$('mdCloudKey').value.trim();if(!/^https:\/\/[a-z0-9.-]+\/?$/i.test(url)||!key)throw Error('Enter a valid HTTPS Supabase project URL and publishable key.');localStorage.setItem(SETTINGS_KEY,JSON.stringify({url,key}));client=null;await init();message('Connected. Sign in or create a player account.');renderAuth()}));
  $('mdCloudSignIn').addEventListener('click',()=>run(()=>signIn(false)));$('mdCloudSignUp').addEventListener('click',()=>run(()=>signIn(true)));
  $('mdCloudSignOut').addEventListener('click',()=>run(async()=>{const {error}=await client.auth.signOut();if(error)throw error;user=null;signedOut();renderAuth();message('Signed out.')}));
- $('mdCloudRefresh').addEventListener('click',()=>run(refresh));
+ $('mdCloudRefresh').addEventListener('click',()=>run(refresh));$('mdCloudClearAll').addEventListener('click',()=>run(clearAllCloudSlots));
  $('mdCloudExportBackup').addEventListener('click',()=>run(async()=>exportLocalBackup()));
  window.addEventListener('moonlight:autosave-written',scheduleAutoSync);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)overlay.hidden=true});
