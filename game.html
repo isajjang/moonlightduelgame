@@ -5163,7 +5163,7 @@ function mdVeltharaOpenStatusHelp(kind){
   '<p>Each Bound stack increases the cost of your <b>next played card by 1 Mana</b>. Up to 2 stacks (+2 Mana).</p><p>Playing that card clears the active Bound stacks. Otherwise they expire after two player turns.</p><p>Current: <b>+'+stacks+' Mana</b> on your next card.</p>';
  overlay.hidden=false;overlay.querySelector('.md-velthara-help-close').focus();
 }
-function render(){if(!state)return;mdJinxUpdateHUD();
+function render(){if(!state)return;window.MoonlightSoundtrack?.syncJinxette?.(state.enemyType==='jinxette' && !state.encounterClosed && state.hp>0 && state.enemyHP>0 && !victoryPending && !document.getElementById('rogueMap')?.classList.contains('visible') && document.getElementById('moonTestMenu')?.classList.contains('hidden'));mdJinxUpdateHUD();
 const mdRuptureMark=document.getElementById('mdChaosRuptureMark');
 if(mdRuptureMark){
  const active=(Number(state.surgeBonus)||0)>0;
@@ -8389,7 +8389,7 @@ window.MDChefEncounter={
   return true;
  }
 };
-function beginFight(n){window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();if(n.type==='skull')window.MoonlightSoundtrack?.enterBoss();if(mdBodyPreview)mdFinishBodyPreview();mdCancelBodyLoot();window.MDChefEncounter?.cancel();if(n.enemyKind==='chef'&&hero!=='rei')n={...n,enemyKind:'kitsune'};const chef=n.type==='star'&&n.enemyKind==='chef'&&hero==='rei';mdCloseRewards();mdRewardSession=null;victoryPending=false;const firstKitsune=n.type==='star'&&n.enemyKind==='kitsune';const packKind=Object.hasOwn(MD_PACKS,n.enemyKind)?n.enemyKind:null;const wolfPack=['star','fodder'].includes(n.type)&&(n.enemyKind==='wolfpack'||!!packKind);const packCount=packKind?2+Math.floor(Math.random()*3):3;const weeping=['star','moon'].includes(n.type)&&n.enemyKind==='weeping';const moth=['star','moon'].includes(n.type)&&n.enemyKind==='moth';const lamia=['star','moon'].includes(n.type)&&n.enemyKind==='lamia';const mai=['star','moon'].includes(n.type)&&n.enemyKind==='mai';const suu=['star','moon'].includes(n.type)&&n.enemyKind==='suu';const aspenor=n.type==='moon'&&n.enemyKind==='aspenor';const seraphine=n.type==='moon'&&n.enemyKind==='seraphine';// Scale from permanent maximum HP, not current HP or temporary healing.
+function beginFight(n){window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();if(n.type==='skull')window.MoonlightSoundtrack?.enterBoss();if(mdBodyPreview)mdFinishBodyPreview();mdCancelBodyLoot();window.MDChefEncounter?.cancel();if(n.enemyKind==='chef'&&hero!=='rei')n={...n,enemyKind:'kitsune'};const chef=n.type==='star'&&n.enemyKind==='chef'&&hero==='rei';mdCloseRewards();mdRewardSession=null;victoryPending=false;const firstKitsune=n.type==='star'&&n.enemyKind==='kitsune';const packKind=Object.hasOwn(MD_PACKS,n.enemyKind)?n.enemyKind:null;const wolfPack=['star','fodder'].includes(n.type)&&(n.enemyKind==='wolfpack'||!!packKind);const packCount=packKind?2+Math.floor(Math.random()*3):3;const weeping=['star','moon'].includes(n.type)&&n.enemyKind==='weeping';const moth=['star','moon'].includes(n.type)&&n.enemyKind==='moth';const lamia=['star','moon'].includes(n.type)&&n.enemyKind==='lamia';const mai=['star','moon'].includes(n.type)&&n.enemyKind==='mai';const suu=['star','moon'].includes(n.type)&&n.enemyKind==='suu';const aspenor=n.type==='moon'&&n.enemyKind==='aspenor';const seraphine=n.type==='moon'&&n.enemyKind==='seraphine';// Scale from permanent maximum HP, not current HP or temporary healing.
 const permanentHP=Math.max(45,state.maxHP||45);
 // Act I HP rebalance trial: ~+48% from room 1 through room 30,
 // and at most +25% for permanent player HP growth (45 -> 120).
@@ -8409,18 +8409,19 @@ document.body.classList.toggle('md-fodder-facing-left',n.type==='fodder');
 if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdRoomNumber=Math.max(1,Math.min(66,(mdAct-1)*22+(Number(n.row)||0)+1));state.mdRoomDamageMultiplier=1;if(MD_A2_BOSS[n.enemyKind])state.mdRoomDamageMultiplier=1;state.mdSoulBoss=n.type==='skull'&&!MD_A2_BOSS[n.enemyKind]&&n.enemyKind!=='malthorne';state.mdPrisons=[];state.mdSoulConsumed=[];state.mdPrisonTarget=null;state.mdLastSoulPrisonTurn=-99;state.mdSoulPrisonPending=0;state.mdSoulFeasts=0;state.mdSoulbound=0;state.mdNecroSouls=0;state.mdNecroThralls=[];state.mdNecroThrallBonus=0;state.mdNecroRot=0;state.mdNecroWolfRot=[0,0,0];state.mdGraveCommanderUsed=false;state.mdNecroCovenant=false;state.encounterId=(state.encounterId||0)+1;state.encounterClosed=false;state.chefEscaped=false;state.chefManaPenalty=0;state.chefCoinsStolen=0;state.enemyType=MD_A2_BOSS[n.enemyKind]?n.enemyKind:n.enemyKind==='jinxette'?'jinxette':n.enemyKind==='ty'?'ty':n.type==='skull'&&n.enemyKind==='malthorne'?'malthorne':['celestine','nyxara','mirielle'].includes(n.enemyKind)?n.enemyKind:chef?'chef':aspenor?'aspenor':seraphine?'seraphine':wolfPack?'wolfpack':weeping?'weeping':moth?'moth':lamia?'lamia':mai?'mai':suu?'suu':firstKitsune?'kitsune':'archmage';state.lamiaCoilShield=0;state.lamiaCoilReady=false;state.playerPoison=0;state.mdBurn=0;state.mdBurnPower=0;state.mdManaDevour=0;state.mdAspenorLastMove='';
  state.mdCommittedIntent=null;state.mdCommittedIntentTurn=null;state.mdJinxBalls=[];state.mdJinxDrops=0;state.mdJinxRage=0;state.mdJinxTurnDamage=0;state.mdJinxTrackedTurn=1;state.mdJinxStage=1;state.mdMirrorHP=0;state.mdMirrorSummoned=false;state.mdMirrorDefeated=false;state.mdMirrorTarget=false;state.mdMirrorPoison=0;state.mdMirrorWeak=0;state.mdWeb=0;state.mdNextCardTax=0;state.mdNextSkillTax=0;
  state.mdJudgmentMarks=0;state.mdJudgmentAnnounced=false;state.mdCelestineAbsolved=false;state.mdCelestineLockedIntent=null;state.mdWebLockPending=0;state.mdWebLockedIndex=null;state.mdWebLockedTurn=null;state.maiAirborne=false;state.maiFlightAction=-1;state.suuAbsorption=0;state.suuAbsorbAction=-1;state.suuAlreadySplit=false;state.suuLocks=[0,0,0];state.suuCharmUntilTurn=0;state.playerVulnerableTurns=0;state.petalLamentDone=false;state.packKind=packKind;state.packStolen=packKind?Array(packCount).fill(0):null;state.packDamageBudget=Math.min(30,Math.max(18,Math.round(18*enemyMultiplier)));state.wolves=wolfPack?Array(packCount).fill(wolfHP):null;state.wolfPoison=wolfPack?Array(packCount).fill(0):null;state.wolfWeak=wolfPack?Array(packCount).fill(0):null;state.wolfMaxHP=wolfHP;state.wolfTarget=0;state.bleedTurns=0;state.bleedDamage=0;state.bindTurns=0;state.enemyDodge=0;
-for(const flag of Object.keys(state)){if(flag.startsWith('exp'))delete state[flag]}mdExpTurnStart();state.mdA2Phase=1;state.mdA2Fury=0;state.mdA2Resonance=0;state.mdA2Overload=0;state.mdA2LastHP=hp;state.mdA2ChargeReady=false;state.mdA2ChargeDamage=0;state.enemyMax=hp;state.enemyHP=hp;state.hp=runHP;state.enemyBlock=0;state.block=0;state.energy=3+(bonusManaBattles>0?1:0);state.strength=(state.mapStrength||0)+(romanceBattles>0?2:0);state.ward=false;state.summon=0;state.turn=1;state.enemyPoison=0;state.enemyWeak=0;state.playerWeak=0;state.packPower=0;state.combo=0;state.instability=0;state.surgeBonus=0;state.rangerFocus=0;state.bossPhase=1;state.mdTyHunger=0;state.mdTyFeastDamage=0;state.mdTyFeastInterrupted=false;state.mdTyFeastResolved=false;state.mdTyRevenge=false;state.mdTyTranceUsed=false;state.mdTyFeastSucceeded=false;state.mdTyFoodComaUsed=false;state.mdTyJustReset=false;state.mdTyLastHeavyTurn=-99;state.mdTyLastHeavyKind="";state.mdTyPhillySaid=false;state.mdTyReceiptDone=false;state.mdTyReceiptBonus=false;state.mdTyReviewPending=false;state.mdTyReviewDone=false;state.mdTyHandDone=false;state.mdBloodHunt=0;state.mdBloodHuntTurn=-1;state.mdAttacksPlayed=0;state.bossPower=0;state.bossCharge=0;state.bossAction=0;if(state.enemyType==='mirielle'){state.mdMirrorHP=0;state.mdMirrorSummoned=false;state.mdMirrorTarget=false;state.mdMirrorPoison=0;state.mdMirrorWeak=0;}state.intentIndex=0;state.lunarPhase=0;state.lunarProgress=0;state.lunarLast='';state.lunarMana=0;state.lunarPlayerStrength=0;state.lunarBossStrength=0;state.lunarStrengthTurns=0;state.deck=rand([...state.deck,...state.hand,...state.discard,...(state.mdLegendaryExhausted||[]),...(state.mdNoxiousExhausted||[])]);state.mdNoxiousExhausted=[];state.mdNoxiousUsed=false;state.mdLegendaryExhausted=[];state.mdLegendaryUsed=[];state.hand=[];state.discard=[];draw(6);if((state.eventBonusDrawBattles||0)>0){draw(1);state.eventBonusDrawBattles--;}if((state.eventProtectionBattles||0)>0){state.block+=15;state.eventProtectionBattles--;}lunarStartBattle();busy=false;render();if(state.enemyType==='ty'){window.MoonlightSoundtrack?.enterTy();mdTySpeech("Name's Ty. Y'all know anywhere around here that makes a good cheesesteak?",3000);}if(chef){window.MoonlightSoundtrack?.enterChef();if(typeof chefSpeak==='function'){chefSpeak("Hey man, I know you're on an adventure right now, but can I hold $5 ?");const battle=state,encounter=state.encounterId;chefDialogueTimer=setTimeout(()=>{chefDialogueTimer=null;if(state!==battle||state.encounterId!==encounter||state.chefEscaped)return;const bubble=document.getElementById('chefDialogue');if(bubble)bubble.hidden=true;},7000);}}log(n.enemyKind==='jinxette'?'MOON MINI-BOSS · JINXETTE · THE LAUGHING JUGGLER':n.enemyKind==='ty'?'MOON MINI-BOSS · TY WITH THE PAPER BAG':chef?'STAR ENCOUNTER · HUNGRY CHEF':n.type==='skull'?(MD_A2_BOSS[n.enemyKind]?'ACT II STORY BOSS · '+MD_A2_BOSS[n.enemyKind].name:n.enemyKind==='malthorne'?'FINAL BOSS · MALTHORNE · EMERALD HELLFANG':'FINAL BOSS · SHADOW ARCHMAGE'):n.type==='moon'?(n.enemyKind==='celestine'?'MOON MINI-BOSS · CELESTINE · THE BROKEN SERAPH':n.enemyKind==='nyxara'?'MOON MINI-BOSS · NYXARA · THE VELVET WIDOW':n.enemyKind==='mirielle'?'MOON MINI-BOSS · MIRIELLE · THE SHATTERED BALLERINA':aspenor?'MOON MINI-BOSS · ASPENOR · THE MOONFIRE DRAGON':seraphine?'MOON MINI-BOSS · LADY SERAPHINE · THE BLOOD COUNTESS':mai?'MOON MINI-BOSS · MAI, THE FALLEN':lamia?'MOON MINI-BOSS · LAMIA, THE SERPENT SORCERESS':'MOON MINI-BOSS · ECLIPSE MOTH'):(wolfPack?(state.packKind&&MD_PACKS[state.packKind]?'LESSER MINIONS APPEAR!\n'+mdPackName().toUpperCase():'STAR ENCOUNTER · THORNBOUND WOLF PACK · THREE PREDATORS'):weeping?'STAR ENCOUNTER · WEEPING PETAL · THE FORSAKEN BLOSSOM':moth?'STAR ENCOUNTER · ECLIPSE MOTH · LUNAR HORROR':lamia?'STAR ENCOUNTER · LAMIA · SERPENT SORCERESS':mai?'STAR ENCOUNTER · MAI, THE FALLEN':suu?'STAR ENCOUNTER · SUU · GIANT SLIME':firstKitsune?'STAR ENCOUNTER · AMETHYST KITSUNE · TRICKSTER':'SKIRMISH · MOONLIT SHADE'));}
-start=function(h){window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();window.MoonlightSoundtrack?.leaveBoss();if(mdBodyPreview)mdFinishBodyPreview();mdCancelBodyLoot();if(mdEventPreview)mdFinishEventPreview();window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;victoryPending=false;mdCloseRewards();mdRewardSession=null;window.MDMegaDefeat?.reset();originalStart(h);state.mdLegendaryUsed=[];state.mdLegendaryExhausted=[];state.mapStrength=0;mdAct=1;mdActTransitionPending=false;mdDefeatedFinalBosses=[];coins=20;corruption=0;bonusManaBattles=0;familiarBattles=0;romanceBattles=0;runRelics=[];charonSpent=false;lootClaimed=0;makeMap();updateEconomy();show()};
+for(const flag of Object.keys(state)){if(flag.startsWith('exp'))delete state[flag]}mdExpTurnStart();state.mdA2Phase=1;state.mdA2Fury=0;state.mdA2Resonance=0;state.mdA2Overload=0;state.mdA2LastHP=hp;state.mdA2ChargeReady=false;state.mdA2ChargeDamage=0;state.enemyMax=hp;state.enemyHP=hp;state.hp=runHP;state.enemyBlock=0;state.block=0;state.energy=3+(bonusManaBattles>0?1:0);state.strength=(state.mapStrength||0)+(romanceBattles>0?2:0);state.ward=false;state.summon=0;state.turn=1;state.enemyPoison=0;state.enemyWeak=0;state.playerWeak=0;state.packPower=0;state.combo=0;state.instability=0;state.surgeBonus=0;state.rangerFocus=0;state.bossPhase=1;state.mdTyHunger=0;state.mdTyFeastDamage=0;state.mdTyFeastInterrupted=false;state.mdTyFeastResolved=false;state.mdTyRevenge=false;state.mdTyTranceUsed=false;state.mdTyFeastSucceeded=false;state.mdTyFoodComaUsed=false;state.mdTyJustReset=false;state.mdTyLastHeavyTurn=-99;state.mdTyLastHeavyKind="";state.mdTyPhillySaid=false;state.mdTyReceiptDone=false;state.mdTyReceiptBonus=false;state.mdTyReviewPending=false;state.mdTyReviewDone=false;state.mdTyHandDone=false;state.mdBloodHunt=0;state.mdBloodHuntTurn=-1;state.mdAttacksPlayed=0;state.bossPower=0;state.bossCharge=0;state.bossAction=0;if(state.enemyType==='mirielle'){state.mdMirrorHP=0;state.mdMirrorSummoned=false;state.mdMirrorTarget=false;state.mdMirrorPoison=0;state.mdMirrorWeak=0;}state.intentIndex=0;state.lunarPhase=0;state.lunarProgress=0;state.lunarLast='';state.lunarMana=0;state.lunarPlayerStrength=0;state.lunarBossStrength=0;state.lunarStrengthTurns=0;state.deck=rand([...state.deck,...state.hand,...state.discard,...(state.mdLegendaryExhausted||[]),...(state.mdNoxiousExhausted||[])]);state.mdNoxiousExhausted=[];state.mdNoxiousUsed=false;state.mdLegendaryExhausted=[];state.mdLegendaryUsed=[];state.hand=[];state.discard=[];draw(6);if((state.eventBonusDrawBattles||0)>0){draw(1);state.eventBonusDrawBattles--;}if((state.eventProtectionBattles||0)>0){state.block+=15;state.eventProtectionBattles--;}lunarStartBattle();busy=false;if(state.enemyType==='jinxette')window.MoonlightSoundtrack?.enterJinxette?.();render();if(state.enemyType==='ty'){window.MoonlightSoundtrack?.enterTy();mdTySpeech("Name's Ty. Y'all know anywhere around here that makes a good cheesesteak?",3000);}if(chef){window.MoonlightSoundtrack?.enterChef();if(typeof chefSpeak==='function'){chefSpeak("Hey man, I know you're on an adventure right now, but can I hold $5 ?");const battle=state,encounter=state.encounterId;chefDialogueTimer=setTimeout(()=>{chefDialogueTimer=null;if(state!==battle||state.encounterId!==encounter||state.chefEscaped)return;const bubble=document.getElementById('chefDialogue');if(bubble)bubble.hidden=true;},7000);}}log(n.enemyKind==='jinxette'?'MOON MINI-BOSS · JINXETTE · THE LAUGHING JUGGLER':n.enemyKind==='ty'?'MOON MINI-BOSS · TY WITH THE PAPER BAG':chef?'STAR ENCOUNTER · HUNGRY CHEF':n.type==='skull'?(MD_A2_BOSS[n.enemyKind]?'ACT II STORY BOSS · '+MD_A2_BOSS[n.enemyKind].name:n.enemyKind==='malthorne'?'FINAL BOSS · MALTHORNE · EMERALD HELLFANG':'FINAL BOSS · SHADOW ARCHMAGE'):n.type==='moon'?(n.enemyKind==='celestine'?'MOON MINI-BOSS · CELESTINE · THE BROKEN SERAPH':n.enemyKind==='nyxara'?'MOON MINI-BOSS · NYXARA · THE VELVET WIDOW':n.enemyKind==='mirielle'?'MOON MINI-BOSS · MIRIELLE · THE SHATTERED BALLERINA':aspenor?'MOON MINI-BOSS · ASPENOR · THE MOONFIRE DRAGON':seraphine?'MOON MINI-BOSS · LADY SERAPHINE · THE BLOOD COUNTESS':mai?'MOON MINI-BOSS · MAI, THE FALLEN':lamia?'MOON MINI-BOSS · LAMIA, THE SERPENT SORCERESS':'MOON MINI-BOSS · ECLIPSE MOTH'):(wolfPack?(state.packKind&&MD_PACKS[state.packKind]?'LESSER MINIONS APPEAR!\n'+mdPackName().toUpperCase():'STAR ENCOUNTER · THORNBOUND WOLF PACK · THREE PREDATORS'):weeping?'STAR ENCOUNTER · WEEPING PETAL · THE FORSAKEN BLOSSOM':moth?'STAR ENCOUNTER · ECLIPSE MOTH · LUNAR HORROR':lamia?'STAR ENCOUNTER · LAMIA · SERPENT SORCERESS':mai?'STAR ENCOUNTER · MAI, THE FALLEN':suu?'STAR ENCOUNTER · SUU · GIANT SLIME':firstKitsune?'STAR ENCOUNTER · AMETHYST KITSUNE · TRICKSTER':'SKIRMISH · MOONLIT SHADE'));}
+start=function(h){window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();window.MoonlightSoundtrack?.leaveBoss();if(mdBodyPreview)mdFinishBodyPreview();mdCancelBodyLoot();if(mdEventPreview)mdFinishEventPreview();window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;victoryPending=false;mdCloseRewards();mdRewardSession=null;window.MDMegaDefeat?.reset();originalStart(h);state.mdLegendaryUsed=[];state.mdLegendaryExhausted=[];state.mapStrength=0;mdAct=1;mdActTransitionPending=false;mdDefeatedFinalBosses=[];coins=20;corruption=0;bonusManaBattles=0;familiarBattles=0;romanceBattles=0;runRelics=[];charonSpent=false;lootClaimed=0;makeMap();updateEconomy();show()};
 let victoryPending=false;
 finish=function(win){
  if(state&&state.hp<=0)win=false;
-  if(state?.enemyType==='ty'){window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();}
+  if(state?.enemyType==='ty'){window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();}
  if(win&&state?.enemyType==='mirielle'&&(!state.mdMirrorSummoned||state.mdMirrorHP>0)){log('◇ The reflection still lives! Destroy both enemies before victory.');return;}
  if(victoryPending||state?.chefEscaped)return;
+ if(state?.enemyType==='jinxette')window.MoonlightSoundtrack?.leaveJinxette?.();
  victoryPending=true;
  window.MDChefEncounter?.cancel();
  const generation=mdRunGeneration;
- if(!win){if(mdA2StoryDungeon){mdA2Defeat();return;}window.MoonlightSoundtrack?.leaveTy();window.MoonlightSoundtrack?.leaveBoss();mdCloseRewards();originalFinish(false);return;}
+ if(!win){if(mdA2StoryDungeon){mdA2Defeat();return;}window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();window.MoonlightSoundtrack?.leaveBoss();mdCloseRewards();originalFinish(false);return;}
  busy=true;render();
  if(!activeNode){setTimeout(()=>{if(generation===mdRunGeneration)mdShowVictory(null,true)},650);return;}
  const n=activeNode;n.defeated=true;if(n.row===rows.length-2&&n.enemyKind!=='chef')window.MoonlightSoundtrack?.fadeBeforeBoss();
@@ -8460,7 +8461,7 @@ function mdCaptureActTwoPreview(){
 function mdRestoreActTwoPreview(){
  if(!mdActTwoPreview)return false;
  const p=mdActTwoPreview;mdActTwoPreview=null;
- window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
+ window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
  if(state)state.encounterClosed=true;
  if(typeof clearEnemyAction==='function')clearEnemyAction();
  document.getElementById('resultOverlay')?.classList.add('hidden');
@@ -8521,7 +8522,7 @@ window.MoonTestArena={
    if(mdBodyPreview)mdFinishBodyPreview();else if(mdBodySession)return false;
    if(mdEventPreview)mdFinishEventPreview();
    count=Math.max(4,Math.min(6,Number(count)||4));
-   window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
+   window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
    originalStart('isa');
    runHP=state.hp;coins=38;corruption=0;runRelics=[];
    const node={id:'reward-preview-'+count,row:0,type:count>=5?'moon':'star',enemyKind:'kitsune',done:false,parents:[],children:[],coinReward:18,catalystOffer:count>=5,cursedLoot:count>=6};
@@ -8538,7 +8539,7 @@ window.MoonTestArena={
  launch(kind,character){
    if(mdBodyPreview)mdFinishBodyPreview();else if(mdBodySession)return false;
    if(mdEventPreview)mdFinishEventPreview();
-   window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
+   window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
    // Clear graphics from any prior test battle before opening a different monster.
    const enemyStage=document.getElementById('enemyActor');
    if(enemyStage){
@@ -8561,6 +8562,7 @@ window.MoonTestArena={
    document.getElementById('moonLaunch')?.classList.add('hidden');
    document.getElementById('moonDeckModal')?.classList.add('hidden');
    document.getElementById('moonTestMenu')?.classList.add('hidden');
+   if(state?.enemyType==='jinxette')window.MoonlightSoundtrack?.enterJinxette?.();
    document.getElementById('moonTestExit').hidden=false;
  },
  home(){
@@ -8569,7 +8571,7 @@ window.MoonTestArena={
    if(mdBodyPreview){mdFinishBodyPreview();return;}
    if(mdBodySession)return false;
    if(mdEventPreview){mdFinishEventPreview();return;}
-   window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
+   window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();mdRewardSession=null;
    if(state)state.encounterClosed=true;
    busy=true;activeNode=null;victoryPending=false;hide();
    if(typeof clearEnemyAction==='function')clearEnemyAction();
@@ -8606,7 +8608,7 @@ window.MoonTestArena={
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
-const restart=document.getElementById('restartBtn'),again=document.getElementById('again');[restart,again].forEach(b=>b?.addEventListener('click',()=>{if(mdBodyPreview){mdFinishBodyPreview();return;}mdCancelBodyLoot();window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();hide()}));
+const restart=document.getElementById('restartBtn'),again=document.getElementById('again');[restart,again].forEach(b=>b?.addEventListener('click',()=>{if(mdBodyPreview){mdFinishBodyPreview();return;}mdCancelBodyLoot();window.MDChefEncounter?.cancel();window.MoonlightSoundtrack?.leaveJinxette?.();window.MoonlightSoundtrack?.leaveTy();mdTyClearUI();mdRunGeneration++;mdCloseRewards();hide()}));
 
 (function installBodyLootPreviewButton(){
   const install=()=>{
@@ -9536,7 +9538,8 @@ window.MoonAct2Combat={
     shop: { src: 'assets/music/mopsy-shop.mp3', title: "Mopsy's Shop" },
     chef: { src: 'assets/music/Elaborate, Ray.mp3', title: 'Elaborate, Ray' },
     ty: { src: 'assets/music/boss.mp3', title: 'Ty With the Paper Bag' },
-    boss: { src: 'assets/music/Moonlight in the Shadows.mp3', title: 'Moonlight in the Shadows' }
+    boss: { src: 'assets/music/Moonlight in the Shadows.mp3', title: 'Moonlight in the Shadows' },
+    jinxette: { src: 'assets/music/Big Balls(3).mp3', title: 'Jinxette · The Laughing Juggler' }
   });
   const preference = {
     read(key) { try { return localStorage.getItem('moonlight.music.' + key); } catch (_) { return null; } },
@@ -9556,7 +9559,7 @@ window.MoonAct2Combat={
   let shopActive = false;
   let chefActive = false;
   let tyActive = false;
-  let bossActive=false, preBossSilent=false, fadeTimer=null;
+  let bossActive=false, jinxetteActive=false, preBossSilent=false, fadeTimer=null;
   let chefReturnState = null;
   let mode = 'main';
   let currentTrack = null;
@@ -9675,7 +9678,7 @@ window.MoonAct2Combat={
   }
 
   function activateTrack({ savePosition = true } = {}) {
-    mode = tyActive ? 'ty' : bossActive ? 'boss' : chefActive ? 'chef' : shopActive ? 'shop' : baseMode;
+    mode = jinxetteActive ? 'jinxette' : tyActive ? 'ty' : bossActive ? 'boss' : chefActive ? 'chef' : shopActive ? 'shop' : baseMode;
     const next = mode === 'main' ? tracks.main[mainIndex] : tracks[mode];
     audio.loop = mode !== 'main';
     if (currentTrack?.src !== next.src) {
@@ -9718,6 +9721,24 @@ window.MoonAct2Combat={
     tyActive=false;
     shopActive=false;chefActive=false;baseMode='main';
     activateTrack();
+  }
+  // Encounter-only Jinxette theme. The normal playlist keeps its position,
+  // and returns to it after victory, defeat, TEST exit or another encounter.
+  function enterJinxette(){
+    if (jinxetteActive) return;
+    jinxetteActive = true;
+    positions.set(tracks.jinxette.src, 0);
+    activateTrack();
+  }
+  function leaveJinxette(){
+    if (!jinxetteActive && mode !== 'jinxette') return;
+    jinxetteActive = false;
+    // Remove the previous encounter music from the audio element immediately.
+    activateTrack();
+  }
+  function syncJinxette(active){
+    if (active) enterJinxette();
+    else leaveJinxette();
   }
   function enterChef() {
     if (!chefActive) {
@@ -9885,7 +9906,7 @@ window.MoonAct2Combat={
   else bindDeckMode();
 
   window.MoonlightSoundtrack = Object.freeze({
-    setMode, enterShop, leaveShop, enterChef, leaveChef, enterTy, leaveTy, enterBoss, leaveBoss, fadeBeforeBoss, play, pause, suspendForStory, resumeFromStory,
+    setMode, enterShop, leaveShop, enterChef, leaveChef, enterTy, leaveTy, enterJinxette, leaveJinxette, syncJinxette, enterBoss, leaveBoss, fadeBeforeBoss, play, pause, suspendForStory, resumeFromStory,
     getMode: () => mode,
     getState: () => ({ mode, enabled, volume: audio.volume, track: currentTrack?.src || null, mainIndex,
       source: usingBackups.has(currentTrack?.src) ? 'embedded' : 'asset', mediaError,
@@ -17236,5 +17257,44 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  #mdMegaDefeat .md-defeat-stage[data-stage="results"] .md-defeat-menu{font-size:8px!important;min-height:24px!important;padding:4px 8px!important;}
 }
 </style>
+
+<style id="md-poison-necro-lane-placement">
+/* Poison uses Necronomicon's dedicated position above the card hand,
+   instead of Jinxette's upper-battlefield Juggling Act lane. */
+.game>.lower{position:relative!important}
+.game>.lower #mdLiveVenom{
+  position:absolute!important;
+  left:50%!important;
+  right:auto!important;
+  top:-8px!important;
+  bottom:auto!important;
+  transform:translateX(-50%)!important;
+  width:min(390px,42vw)!important;
+  max-width:calc(100% - 20px)!important;
+  aspect-ratio:2172/724!important;
+  z-index:80!important;
+  container-type:inline-size;
+  pointer-events:auto!important;
+}
+.game>.lower #mdLiveVenom .md-vg-poison{font-size:clamp(10px,5.3cqw,18px)!important}
+.game>.lower #mdLiveVenom .md-vg-tick,
+.game>.lower #mdLiveVenom .md-vg-cap{font-size:clamp(7px,3.5cqw,12px)!important}
+.game>.lower #mdLiveVenom .md-vg-number{font-size:clamp(8px,4cqw,13px)!important}
+@media(max-width:850px){
+ .game>.lower #mdLiveVenom{width:min(330px,65vw)!important;top:-7px!important}
+}
+@media(max-width:540px){
+ .game>.lower #mdLiveVenom{width:min(260px,70vw)!important;top:-5px!important}
+}
+</style>
+
+<script id="md-move-poison-to-necro-lane">
+(function(){
+ const venom=document.getElementById('mdLiveVenom');
+ const lower=document.querySelector('.game > .lower');
+ if(!venom||!lower)return;
+ lower.insertBefore(venom,lower.firstChild);
+})();
+</script>
 </body></html>
 <!-- MEGA PATCH Act II + Act III / Velthara -->
