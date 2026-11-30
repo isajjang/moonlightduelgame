@@ -5163,7 +5163,7 @@ function mdVeltharaOpenStatusHelp(kind){
   '<p>Each Bound stack increases the cost of your <b>next played card by 1 Mana</b>. Up to 2 stacks (+2 Mana).</p><p>Playing that card clears the active Bound stacks. Otherwise they expire after two player turns.</p><p>Current: <b>+'+stacks+' Mana</b> on your next card.</p>';
  overlay.hidden=false;overlay.querySelector('.md-velthara-help-close').focus();
 }
-function render(){if(!state)return;window.MoonlightSoundtrack?.syncJinxette?.(state.enemyType==='jinxette' && !state.encounterClosed && state.hp>0 && state.enemyHP>0 && !document.getElementById('rogueMap')?.classList.contains('visible') && document.getElementById('moonTestMenu')?.classList.contains('hidden'));mdJinxUpdateHUD();
+function render(){if(!state)return;document.getElementById('arena')?.classList.toggle('md-lab-dummy',!!state.mdLabDummy);window.MoonlightSoundtrack?.syncJinxette?.(state.enemyType==='jinxette' && !state.encounterClosed && state.hp>0 && state.enemyHP>0 && !document.getElementById('rogueMap')?.classList.contains('visible') && document.getElementById('moonTestMenu')?.classList.contains('hidden'));mdJinxUpdateHUD();
 const mdRuptureMark=document.getElementById('mdChaosRuptureMark');
 if(mdRuptureMark){
  const active=(Number(state.surgeBonus)||0)>0;
@@ -6088,7 +6088,7 @@ function mdJinxUpdateHUD(){
   current.textContent='NEXT: '+(action?.label||'Preparing act');
  }
 }
-function bossIntent(){if(state?.enemyType==='jinxette')return mdJinxIntent();if(mdA2Identity())return mdA2Intent();if(mdIsTy())return mdTyIntent();if(state.enemyType==='malthorne')return mdMalthorneIntent();if(['celestine','nyxara','mirielle'].includes(state.enemyType))return mdNewBossIntent();if(isHungryChef())return chefIntent();if(isSeraphine())return seraphineIntent();if(isEclipseMoth())return mothIntent();if(isWeepingPetal())return petalIntent();if(isWolfPack())return wolfIntent();
+function bossIntent(){if(state?.mdLabDummy)return {kind:'lab_idle',d:0,label:'TRAINING DUMMY · Observes (0 damage)'};if(state?.enemyType==='jinxette')return mdJinxIntent();if(mdA2Identity())return mdA2Intent();if(mdIsTy())return mdTyIntent();if(state.enemyType==='malthorne')return mdMalthorneIntent();if(['celestine','nyxara','mirielle'].includes(state.enemyType))return mdNewBossIntent();if(isHungryChef())return chefIntent();if(isSeraphine())return seraphineIntent();if(isEclipseMoth())return mothIntent();if(isWeepingPetal())return petalIntent();if(isWolfPack())return wolfIntent();
  if(isKitsune())return kitsuneIntent();
  if(state.bossPhase===1){const seq=[{kind:'strike',d:13,label:'⚔ Shadow Strike · 13 damage'},{kind:'ward',b:11,label:'✧ Dark Ward · 11 Block'},{kind:'hex',d:12,w:1,label:'☄ Soulfire · 12 damage + 1 Weak'},{kind:'double',d:8,label:'⚔ Twin Fang · 8 × 2'}];return seq[state.bossAction%seq.length]}
  if(state.bossPhase===2){const seq=[{kind:'double',d:10,label:'⚔ Twin Fang · 10 × 2'},{kind:'sunder',d:15,label:'⛓ Sunder · Halve Block, then 15 damage'},{kind:'ritual',b:9,label:'✧ Dark Ritual · 9 Block, +2 future attack damage'},{kind:'hex',d:17,w:1,label:'☄ Soulfire · 17 damage + 1 Weak'}];return seq[state.bossAction%seq.length]}
@@ -6104,7 +6104,7 @@ bossIntent=function mdCommittedBossIntent(){
  if(action){state.mdCommittedIntentTurn=state.turn;state.mdCommittedIntent={...action};}
  return action;
 };
-function executeBossIntent(a){if(a?.kind==='md_phase_recovery'){state.mdPhaseRecoveryPending=null;state.enemyBlock=Math.min(120,(state.enemyBlock||0)+15);log('✧ The transformed boss gathers strength: +15 Block. No attack this turn.');return;}if(state?.enemyType==='jinxette')return mdJinxTurn(a);if(mdA2Identity())return mdA2AttackTurn(a);if(mdIsTy())return mdTyTurn(a);if(state.enemyType==='malthorne'){mdMalthorneTurn(a);return;}if(['celestine','nyxara','mirielle'].includes(state.enemyType)){mdNewBossTurn(a);return;}if(isHungryChef())return executeChefIntent(a);if(isSeraphine()){seraphineTurn(a);return;}if(isEclipseMoth()){executeMothIntent(a);return;}if(isWeepingPetal()){executePetalIntent(a);return;}if(isWolfPack()){if(mdIsSuuTriplets()){state.wolves.forEach((hp,i)=>{if(hp>0&&state.hp>0)mdSuuAct(i);});return;}wolfTurn();return;}
+function executeBossIntent(a){if(state?.mdLabDummy||a?.kind==='lab_idle')return;if(a?.kind==='md_phase_recovery'){state.mdPhaseRecoveryPending=null;state.enemyBlock=Math.min(120,(state.enemyBlock||0)+15);log('✧ The transformed boss gathers strength: +15 Block. No attack this turn.');return;}if(state?.enemyType==='jinxette')return mdJinxTurn(a);if(mdA2Identity())return mdA2AttackTurn(a);if(mdIsTy())return mdTyTurn(a);if(state.enemyType==='malthorne'){mdMalthorneTurn(a);return;}if(['celestine','nyxara','mirielle'].includes(state.enemyType)){mdNewBossTurn(a);return;}if(isHungryChef())return executeChefIntent(a);if(isSeraphine()){seraphineTurn(a);return;}if(isEclipseMoth()){executeMothIntent(a);return;}if(isWeepingPetal()){executePetalIntent(a);return;}if(isWolfPack()){if(mdIsSuuTriplets()){state.wolves.forEach((hp,i)=>{if(hp>0&&state.hp>0)mdSuuAct(i);});return;}wolfTurn();return;}
  if(isKitsune()){executeKitsuneIntent(a);return}
  const power=state.bossPower;
  if(a.kind==='ward'){state.enemyBlock+=a.b;log('Archmage gains '+a.b+' Block.');}
@@ -8565,6 +8565,7 @@ window.MoonTestArena={
    document.getElementById('moonTestExit').hidden=false;
  },
  home(){
+   if(state?.mdLabDummy){chosenDeck=state.mdLabFormerDeck||'poison';delete DECKS.custom_lab;document.getElementById('arena')?.classList.remove('md-lab-dummy');}
    window.MDDamageInspector?.setTest(false);
    if(mdActTwoPreview)return mdRestoreActTwoPreview();
    if(mdBodyPreview){mdFinishBodyPreview();return;}
@@ -8579,6 +8580,37 @@ window.MoonTestArena={
    document.getElementById('moonTestMenu')?.classList.remove('hidden');
    document.getElementById('moonTestExit').hidden=true;
  }
+};
+/* TEST ONLY · Custom Deck Lab, full card registry and non-attacking target. */
+window.MDDeckLab={
+ catalogue(){return Object.entries(CARDS).filter(([id,card])=>card&&typeof card.play==='function'&&!card.testOnly).map(([id,card])=>({id,name:card.name||id,grimoire:cardGrimoire(id,card)||'neutral',rarity:card.rarity||'Common',type:card.type||'Skill',cost:card.cost??0,desc:card.desc||''})).sort((a,b)=>a.grimoire.localeCompare(b.grimoire)||a.name.localeCompare(b.name));},
+ launch(ids,character='isa',act=1){
+  ids=Array.isArray(ids)?ids.filter(id=>CARDS[id]).slice(0,45):[];
+  if(ids.length<1)throw Error('Add at least one card to test.');
+  const prior=chosenDeck;
+  DECKS.custom_lab={title:'Custom Test Deck',icon:'✦',tag:'Laboratory · mixed Grimoires',desc:'Temporary testing cards from the full loot library.',cards:ids.slice()};
+  chosenDeck='custom_lab';
+  mdAct=Math.max(1,Math.min(3,Number(act)||1));
+  window.MoonTestArena.launch('kitsune',character==='rei'?'rei':'isa');
+  if(!state){chosenDeck=prior;throw Error('The test encounter did not initialize.');}
+  state.mdLabDummy=true;
+  state.mdLabFormerDeck=prior;
+  state.mdLabCardIds=ids.slice();
+  state.enemyType='lab_dummy';
+  state.enemyMax=50000;state.enemyHP=50000;state.enemyBlock=0;
+  state.mdCommittedIntent=null;state.mdCommittedIntentTurn=null;
+  state.hp=120;state.maxHP=120;runHP=120;
+  state.energy=3;state.deck=rand(ids.slice());state.discard=[];state.hand=[];state.mdPowerExhausted=[];state.mdLegendaryExhausted=[];state.mdLegendaryUsed=[];
+  state.turn=1;state.enemyPoison=0;state.enemyWeak=0;state.mdNecroRot=0;state.mdNecroSouls=0;state.mdNecroThralls=[];
+  draw(6);
+  document.getElementById('enemyLabel').textContent='TRAINING DUMMY';
+  document.getElementById('playerLabel').textContent=(character==='rei'?'REI':'ISA')+' · CUSTOM DECK LAB';
+  document.getElementById('moonTestExit').hidden=false;
+  render();
+  return true;
+ },
+ resetDummy(){if(!state?.mdLabDummy)return;state.enemyHP=state.enemyMax;state.enemyBlock=0;state.enemyPoison=0;state.enemyWeak=0;state.mdNecroRot=0;state.mdCommittedIntent=null;render();},
+ getState(){return state?.mdLabDummy?{turn:state.turn,enemyHP:state.enemyHP,poison:state.enemyPoison||0,rot:state.mdNecroRot||0,block:state.enemyBlock||0}:null;}
 };
 (function mdInstallMiniBossTestButtons(){
  const install=()=>{
@@ -9002,6 +9034,7 @@ function mdRunSaveStatus(){
     restoring:mdPersistenceRestoring,transaction:mdPersistenceDepth>0};
 }
 function mdRunReadyToSave(){
+  if(state?.mdLabDummy)return false; // never put TEST laboratory sessions in real/cloud checkpoints
   const status=mdRunSaveStatus();
   if(!status.active||status.preview||status.restoring||status.transaction||!MD_SAVE_PHASES.has(status.phase))return false;
   if(status.phase==='combat'&&(busy||state.chefElaboratePending))return false;
@@ -9010,6 +9043,7 @@ function mdRunReadyToSave(){
   return true;
 }
 function mdRunCheckpoint(reason){
+  if(state?.mdLabDummy)return;
   if(!mdPersistenceRestoring)window.MDAutosave?.checkpoint?.(reason);
 }
 function mdRunTransaction(reason,action){
@@ -12254,6 +12288,7 @@ body.md-mopsy-open{overflow:hidden;}
   }
 
   function getIntent() {
+    if(state?.mdLabDummy)return {kind:'lab_idle',d:0,label:'TRAINING DUMMY · No attack · Effects resolve at turn end',hardAI:false};
     // Story Mode fights use the exact same core combat pipeline as Duel,
     // but retain their dedicated enemy intent and phase mechanics.
     // The original function also locks the current telegraph, so an HP-
@@ -12360,6 +12395,7 @@ body.md-mopsy-open{overflow:hidden;}
 
   bossIntent = getIntent;
   bossPhaseUpdate = function mdPhaseRouter() {
+    if(state?.mdLabDummy)return;
     // Dedicated Story Mode boss HP thresholds and attack queues must win over
     // the generic Hard AI phase manager. Duel's hard AI stays unchanged.
     if (state && typeof mdA2Identity === 'function' && mdA2Identity()) return legacyPhaseUpdate();
@@ -12367,6 +12403,7 @@ body.md-mopsy-open{overflow:hidden;}
     return updatePhase();
   };
   executeBossIntent = function (action) {
+    if(state?.mdLabDummy||action?.kind==='lab_idle')return;
     if (typeof mdIsSuuTriplets === 'function' && mdIsSuuTriplets()) return legacyExecute({ ...action,kind:'suuTriplets',hardAI:false });
     return action && action.hardAI ? runAction(action, null, null, false) : legacyExecute(action);
   };
@@ -17293,6 +17330,62 @@ body.md-test-menu-open #moonTestOpen {pointer-events:none!important;}
  const lower=document.querySelector('.game > .lower');
  if(!venom||!lower)return;
  lower.insertBefore(venom,lower.firstChild);
+})();
+</script>
+<style id="md-deck-lab-css">
+#mdDeckLab[hidden]{display:none!important}
+#mdDeckLab{position:fixed;inset:0;z-index:2147483640;background:#080411ed;display:grid;place-items:center;padding:12px;color:#f8eaff;}
+#mdDeckLabPanel{width:min(1130px,98vw);max-height:95dvh;overflow:auto;border:2px solid #e7b87c;border-radius:17px;background:linear-gradient(145deg,#311649,#11091e);box-shadow:0 0 60px #9d3af855;padding:clamp(12px,2vw,23px);font:14px/1.4 Inter,system-ui,sans-serif;}
+#mdDeckLab h2{margin:0;font:700 clamp(23px,3vw,32px) Cinzel,Georgia,serif;color:#ffe0a2}
+#mdDeckLab p{color:#d5bce4}
+#mdDeckLab button,#mdDeckLab select,#mdDeckLab input{font:inherit;color:#ffefd2;background:#2c1743;border:1px solid #aa7abd;border-radius:8px;padding:9px;min-height:37px;cursor:pointer}
+#mdDeckLab input{cursor:text;min-width:0}
+#mdDeckLab button:hover{border-color:#ffe1a0;background:#50316a}
+#mdDeckLab button:disabled{opacity:.4;cursor:default}
+.md-lab-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.md-lab-fields{display:grid;grid-template-columns:minmax(130px,1fr) minmax(100px,170px) minmax(100px,155px);gap:7px;margin:12px 0}
+.md-lab-columns{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}
+.md-lab-list{max-height:48dvh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:5px;background:#120b24;border:1px solid #73508a;border-radius:9px}
+.md-lab-card{display:grid;grid-template-columns:1fr auto;gap:9px;padding:9px;border:1px solid #573e6e;border-radius:8px;background:#241335;align-items:center}
+.md-lab-card strong{color:#fff1cf}.md-lab-card small{display:block;color:#cbb6e0;font-size:11px;line-height:1.35;margin-top:3px}
+.md-lab-card .md-lab-controls{display:flex;align-items:center;gap:5px}.md-lab-card .md-lab-controls button{padding:5px 9px;min-width:32px}
+.md-lab-summary{color:#f5d08f;font-weight:700}
+.md-lab-launch{background:linear-gradient(120deg,#713a93,#50216c)!important;border-color:#ffd78d!important;font-weight:800!important}
+#mdLabDummyActions{position:absolute;left:50%;top:5%;transform:translateX(-50%);z-index:40;display:none;gap:8px;pointer-events:auto}
+#arena.md-lab-dummy #mdLabDummyActions{display:flex}
+#arena.md-lab-dummy #mdLabDummyActions button{padding:7px 10px;background:#301746;color:#ffe7b0;border:1px solid #ecc084;border-radius:8px;cursor:pointer;font:700 11px Georgia,serif}
+#arena.md-lab-dummy #enemyActor>img.archmage-art{opacity:0!important}
+#arena.md-lab-dummy #enemyActor::after{content:'🎯';display:grid!important;place-items:center!important;position:absolute;left:14%;top:20%;width:72%;height:70%;opacity:1!important;background:radial-gradient(ellipse,#6b448255,transparent 65%);font-size:clamp(90px,15vw,200px);filter:drop-shadow(0 0 23px #ae68df);z-index:5;pointer-events:none}
+@media(max-width:700px){.md-lab-columns{grid-template-columns:1fr}.md-lab-list{max-height:29dvh}.md-lab-fields{grid-template-columns:1fr 1fr}.md-lab-fields input{grid-column:1/-1}}
+</style>
+<script id="md-deck-lab-frontend">
+(function(){
+ let counts=new Map(),hero='isa',act=1,school='all',search='';
+ const mk=(tag,attrs={},content='')=>{const x=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,v));if(content)x.textContent=content;return x;};
+ const esc=s=>String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function install(){
+  const grid=document.getElementById('moonTestGrid');if(!grid||document.getElementById('mdDeckLab'))return;
+  const entry=document.createElement('button');entry.type='button';entry.id='mdDeckLabEntry';entry.innerHTML='<strong>🧪 CUSTOM DECK LAB · TRAINING DUMMY</strong><small>Build any test deck using every card in the loot pool, then experiment in live combat. Saves untouched.</small>';
+  grid.prepend(entry);
+  const overlay=mk('div',{id:'mdDeckLab',hidden:'',role:'dialog','aria-modal':'true','aria-label':'Custom deck laboratory'});
+  overlay.innerHTML=`<div id="mdDeckLabPanel"><div style="display:flex;justify-content:space-between;gap:15px;align-items:center"><h2>✦ Custom Deck Laboratory</h2><button id="mdLabClose">✕ Close</button></div><p>All starting cards, reward cards, Spell Discovery cards, Rares, Legendaries and Necronomicon cards are available. This is a temporary battle: it does not alter your decks or cloud saves.</p><div class="md-lab-toolbar"><label>Hero <select id="mdLabHero"><option value="isa">Isa</option><option value="rei">Rei</option></select></label><label>Floor <select id="mdLabFloor"><option value="1">Act I</option><option value="2">Act II</option><option value="3">Act III</option></select></label><button id="mdLabStarter">Use Poison Starter</button><button id="mdLabClear">Clear Deck</button><span class="md-lab-summary" id="mdLabCount"></span></div><div class="md-lab-fields"><input id="mdLabSearch" placeholder="Search cards or effects (Rot, Poison, Power…)" aria-label="Search all cards"><select id="mdLabSchool"><option value="all">All Grimoires</option></select><select id="mdLabRarity"><option value="all">All rarities</option><option value="Common">Common</option><option value="Rare">Rare</option><option value="Epic">Epic</option><option value="Legendary">Legendary</option><option value="Cursed">Cursed</option></select></div><div class="md-lab-columns"><section><h3>Full Card Library <small id="mdLabResults"></small></h3><div id="mdLabLibrary" class="md-lab-list"></div></section><section><h3>Custom Test Deck</h3><div id="mdLabChosen" class="md-lab-list"></div></section></div><div class="md-lab-toolbar"><button id="mdLabLaunch" class="md-lab-launch">⚔ Launch Training Dummy</button><span id="mdLabError" role="status" style="color:#ffd0a7"></span></div></div>`;
+  document.body.appendChild(overlay);
+  const arena=document.getElementById('arena');if(arena&&!document.getElementById('mdLabDummyActions')){const box=mk('div',{id:'mdLabDummyActions'});box.innerHTML='<button id="mdLabResetDummy" type="button">↺ Reset Dummy HP / Status</button>';arena.appendChild(box);box.querySelector('button').onclick=()=>window.MDDeckLab?.resetDummy?.();}
+  const $=id=>document.getElementById(id);const catalogue=window.MDDeckLab?.catalogue()||[];
+  const schools=[...new Set(catalogue.map(c=>c.grimoire))].sort();for(const value of schools){const opt=mk('option',{value},value==='neutral'?'Neutral / Loot':value.toUpperCase());$('mdLabSchool').appendChild(opt);}
+  const count=()=>[...counts.values()].reduce((a,b)=>a+b,0);
+  const change=(id,d)=>{const next=Math.max(0,Math.min(4,(counts.get(id)||0)+d));if(next)counts.set(id,next);else counts.delete(id);draw();};
+  function cardRow(card,selected){const row=mk('div',{class:'md-lab-card'});const name=mk('div');name.innerHTML='<strong>'+esc(card.name)+'</strong><small>'+esc(card.grimoire)+' · '+esc(card.rarity)+' · '+esc(card.type)+' · '+card.cost+' Mana</small><small>'+esc(card.desc)+'</small>';row.appendChild(name);const controls=mk('div',{class:'md-lab-controls'});const minus=mk('button',{'aria-label':'Remove '+card.name},'−');const val=mk('strong',{},String(counts.get(card.id)||0));const plus=mk('button',{'aria-label':'Add '+card.name},'+');minus.disabled=!(counts.get(card.id)||0);plus.disabled=(counts.get(card.id)||0)>=4||count()>=45;minus.onclick=()=>change(card.id,-1);plus.onclick=()=>change(card.id,1);controls.append(minus,val,plus);row.appendChild(controls);return row;}
+  function draw(){const all=catalogue.filter(c=>(school==='all'||c.grimoire===school)&&(search===''||[c.name,c.desc,c.id,c.type].join(' ').toLowerCase().includes(search))&&($('mdLabRarity').value==='all'||c.rarity===$('mdLabRarity').value));const list=$('mdLabLibrary');list.replaceChildren(...all.map(c=>cardRow(c,false)));$('mdLabResults').textContent='('+all.length+' cards)';const selected=catalogue.filter(c=>counts.get(c.id));$('mdLabChosen').replaceChildren(...selected.map(c=>cardRow(c,true)));$('mdLabCount').textContent=count()+' cards · '+counts.size+' unique';$('mdLabLaunch').disabled=count()<1;}
+  entry.onclick=()=>{overlay.hidden=false;$('mdLabError').textContent='';draw();};$('mdLabClose').onclick=()=>overlay.hidden=true;
+  $('mdLabHero').onchange=e=>hero=e.target.value;$('mdLabFloor').onchange=e=>act=Number(e.target.value);
+  $('mdLabSearch').oninput=e=>{search=e.target.value.toLowerCase().trim();draw();};$('mdLabSchool').onchange=e=>{school=e.target.value;draw();};$('mdLabRarity').onchange=draw;
+  $('mdLabClear').onclick=()=>{counts.clear();draw();};
+  $('mdLabStarter').onclick=()=>{counts.clear();['venomfang','venomfang','toxicmist','toxicmist','catalyst','catalyst','nightshade','nightshade','antidote','antidote','viperward','viperward','sting','sting','antidote'].forEach(id=>counts.set(id,(counts.get(id)||0)+1));draw();};
+  $('mdLabLaunch').onclick=()=>{try{const ids=[];for(const [id,n] of counts)for(let i=0;i<n;i++)ids.push(id);window.MDDeckLab.launch(ids,hero,act);overlay.hidden=true;document.body.classList.remove('md-test-menu-open');}catch(e){$('mdLabError').textContent=e.message;console.error('Custom Deck Lab:',e);}};
+  draw();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
 </script>
 </body></html>
